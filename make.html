@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Make a menu</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f2e9;--card:#fffdf8;--ink:#2b2520;--mute:#6b6057;--line:#d9cdbb;--gold:#87602a;--red:#a33327}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26211d;--ink:#f1e9dc;--mute:#b5a897;--line:#453c33;--gold:#d8b06e;--red:#ee8a7d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 130px}
+h1{font:600 36px/1.1 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--mute);font-size:15px}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+textarea{resize:vertical}
+button,.btn{font:inherit;font-weight:600;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 15px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}
+.row>select,.row>input{flex:1;min-width:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links .btn{flex:1 1 auto}
+.sq{width:44px;padding:0;flex:none}
+.course{border-top:2px solid var(--gold);margin-top:28px;padding-top:14px}
+.course>.row input{font-weight:600}
+.dish{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{font-size:13px;padding:6px 12px;min-height:38px;border-radius:999px;font-weight:400}
+.tags button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
+.add{width:100%;margin-top:12px;border-style:dashed;color:var(--gold)}
+.del{color:var(--red)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.bar .row{max-width:604px;margin:0 auto}.bar .row>*{flex:1;padding-left:8px;padding-right:8px}
+.main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+#say{max-width:604px;margin:0 auto;font-size:14px;color:var(--ink)}#say:not(:empty){padding-bottom:8px}
+#say input{margin-top:6px}
+</style></head><body>
+<main>
+<h1>Make a menu</h1>
+<p>Fill it in, then share the link. It opens on phones and fills the screen on a TV. Your menus are kept in this browser.</p>
+<div class="links"><a class="btn" href="recipes.html">📖 Recipes</a><a class="btn" href="recipes.html#plans">🍽 Meal plans</a><a class="btn" href="recipes.html#shop">🛒 Shopping list</a></div>
+<label for="pick">My menus</label>
+<div class="row"><select id="pick"></select><button id="new" type="button">New</button></div>
+<label for="title">Title</label><input id="title" maxlength="120" placeholder="Taco night">
+<label for="subtitle">Subtitle (optional)</label><input id="subtitle" maxlength="200" placeholder="Come hungry">
+<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0"><label for="date">Date (optional)</label><input id="date" type="date"></div>
+<div style="flex:1;min-width:0"><label for="theme">Look</label><select id="theme"></select></div></div>
+<div id="courses"></div>
+<button class="add" id="addc" type="button">+ Add a section</button>
+<label for="note">Closing note (optional)</label><textarea id="note" rows="2" maxlength="400" placeholder="Thanks for joining us."></textarea>
+<p style="margin-top:26px"><button class="del" id="del" type="button">Delete this menu</button></p>
+</main>
+<div class="bar"><div id="say" role="status"></div><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><a class="btn" id="tv" target="_blank" rel="noopener" href="./?tv">TV view</a><button class="main" id="share" type="button">Share link</button></div></div>
+<script>
+(async()=>{
+const TAGS={V:'Vegetarian',VG:'Vegan',GF:'Gluten-free',DF:'Dairy-free',N:'Contains nuts',S:'Spicy'};
+const LOOKS={classic:'Classic',christmas:'Christmas',thanksgiving:'Thanksgiving',football:'Game day',bbq:'Summer BBQ',newyear:'New Year’s',valentine:'Date night',spring:'Spring brunch',halloween:'Halloween',birthday:'Birthday',vikings:'Purple & gold',wild:'Forest green'};
+const KEY='menu-maker-v1',$=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
+const dish=()=>({name:'',desc:'',pair:'',tags:''});
+const blank=()=>({title:'',subtitle:'',date:'',note:'',theme:'classic',courses:['Appetizers','Mains','Sides','Dessert','Drinks'].map(name=>({name,items:[dish()]}))});
+const S=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,10),note:S(m.note,400),theme:Object.hasOwn(LOOKS,m.theme)?m.theme:'classic',
+  courses:(Array.isArray(m.courses)?m.courses:[]).slice(0,20).map(c=>({name:S(c&&c.name,80),items:(c&&Array.isArray(c.items)?c.items:[]).slice(0,60).map(i=>({name:S(i&&i.name,120),desc:S(i&&i.desc,500),pair:S(i&&i.pair,120),tags:S(i&&i.tags,30)}))}))});
+let db={cur:0,menus:[]},canSave=true;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.map(clean)};}catch(e){}
+/* --- link format: z = compressed, j = plain --- */
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+async function pack(m){const o=clean(m);o.courses=o.courses.map(c=>({name:c.name,items:c.items.filter(i=>i.name.trim()).map(i=>Object.fromEntries(Object.entries(i).filter(e=>e[1])))})).filter(c=>c.items.length);
+  const u=new TextEncoder().encode(JSON.stringify(o));
+  try{return 'z'+b64(await pipe(u,new CompressionStream('deflate-raw')));}catch(e){return 'j'+b64(u);}}
+async function unpack(c){let u=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+  if(c[0]==='z')u=await pipe(u,new DecompressionStream('deflate-raw'));return clean(JSON.parse(new TextDecoder().decode(u)));}
+const h=/^#m=([jz][\w-]+)/.exec(location.hash);let hello='';
+if(h){try{const m=await unpack(h[1]);db.menus.push(m);db.cur=db.menus.length-1;hello='This is your own copy. Changes here don’t affect the original.';}catch(e){hello='That menu link looks incomplete, so it couldn’t be copied.';}
+  history.replaceState(null,'',location.pathname);}
+if(!db.menus.length){db.menus.push(blank());db.cur=0;}
+db.cur=Math.min(Math.max(db.cur,0),db.menus.length-1);
+const M=()=>db.menus[db.cur];
+const say=(...x)=>{$('say').replaceChildren(...x);};
+let timer,code='',job=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){if(canSave){canSave=false;say('This browser isn’t keeping saved menus. Share the link to yourself so you don’t lose it.');}}}
+async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./#m='+c;$('tv').href='./?tv#m='+c;}
+function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();names();}
+function names(){const p=$('pick');p.replaceChildren(...db.menus.map((m,i)=>el('option',{value:i,textContent:m.title.trim()||'Untitled menu'})));p.value=db.cur;}
+function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
+function draw(){
+  const m=M();for(const k of ['title','subtitle','date','note','theme'])$(k).value=m[k];
+  $('courses').replaceChildren(...m.courses.map((c,ci)=>{
+    const up=el('button',{type:'button',className:'sq',textContent:'↑',ariaLabel:'Move section up',disabled:!ci,onclick(){m.courses.splice(ci-1,0,m.courses.splice(ci,1)[0]);redo();}});
+    const x=el('button',{type:'button',className:'sq del',textContent:'✕',ariaLabel:'Remove section',onclick(){if(!c.items.some(i=>i.name)||confirm('Remove “'+(c.name||'this section')+'” and its dishes?')){m.courses.splice(ci,1);redo();}}});
+    const box=el('div',{className:'course'},el('div',{className:'row'},field(c,'name',{placeholder:'Section name',maxLength:80}),up,x));
+    c.items.forEach((it,ii)=>{
+      const tags=el('div',{className:'tags'},...Object.entries(TAGS).map(([t,lab])=>{const b=el('button',{type:'button',textContent:lab});
+        const has=()=>it.tags.split(' ').includes(t);b.setAttribute('aria-pressed',has());
+        b.onclick=()=>{const s=new Set(it.tags.split(' ').filter(Boolean));s.has(t)?s.delete(t):s.add(t);it.tags=[...s].join(' ');b.setAttribute('aria-pressed',has());changed();};return b;}));
+      box.append(el('div',{className:'dish'},el('div',{className:'row'},field(it,'name',{placeholder:'Dish',maxLength:120}),
+        el('button',{type:'button',className:'sq del',textContent:'✕',ariaLabel:'Remove dish',onclick(){c.items.splice(ii,1);redo();}})),
+        field(it,'desc',{placeholder:'Description (optional)',maxLength:500,rows:2},'textarea'),field(it,'pair',{placeholder:'Pairs with (optional)',maxLength:120}),tags));});
+    box.append(el('button',{type:'button',className:'add',textContent:'+ Add a dish',onclick(){c.items.push(dish());redo();const d=$('courses').children[ci].querySelectorAll('.dish');d[d.length-1].querySelector('input').focus();}}));
+    return box;}));}
+const redo=()=>{draw();changed();};
+$('theme').append(...Object.entries(LOOKS).map(([v,t])=>el('option',{value:v,textContent:t})));
+for(const k of ['title','subtitle','date','note','theme'])$(k).oninput=()=>{M()[k]=$(k).value;changed();};
+$('pick').onchange=()=>{db.cur=+$('pick').value;say();redo();};
+$('new').onclick=()=>{db.menus.push(blank());db.cur=db.menus.length-1;say('New menu started.');redo();$('title').focus();};
+$('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();};
+$('del').onclick=()=>{if(!confirm('Delete “'+(M().title||'this menu')+'” from this browser?'))return;db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.cur-1);say('Menu deleted.');redo();};
+$('share').onclick=async()=>{
+  if(!M().courses.some(c=>c.items.some(i=>i.name.trim())))return say('Add at least one dish first.');
+  const url=new URL('./#m='+code,location.href).href,tip='If you change the menu later, share it again. The old link keeps the old version.';
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:M().title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(url);say('Link copied. '+tip);}
+  catch(e){const i=el('input',{value:url,readOnly:true,ariaLabel:'Menu link'});say('Copy this link:',i);i.select();}};
+document.querySelector('main').addEventListener('input',()=>say());
+window.addEventListener('pagehide',save);
+/* Recipes added from the recipe book: pick up the newer copy instead of overwriting it. */
+const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(clean)};draw();names();links();}}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+draw();names();await links();save();if(hello)say(hello);
+})();
+</script>
+</body></html>
