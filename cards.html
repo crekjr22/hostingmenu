@@ -39,30 +39,30 @@ button,.btn,select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);
 @media print{#nav,.ui{display:none!important}body{background:#fff}main{padding:0;max-width:none}#wrap{height:auto!important;overflow:visible}#sheets{transform:none!important}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
 </style></head><body>
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
-<main><div class="ui"><h1 id="h"></h1><p id="note"></p>
+<main><div class="ui"><p style="margin:0 0 8px"><a href="make.html#edit/guests" style="color:var(--gold);font-weight:600">‹ Back to my menu</a></p><h1 id="h"></h1><p id="note"></p>
 <div class="opts"><a class="btn" href="#places" id="t1">Place cards</a><a class="btn" href="#qr" id="t2">QR code cards</a></div>
 <div class="opts" id="o"></div></div><div id="wrap"><div id="sheets"></div></div></main>
 <script src="config.js"></script><script src="looks.js"></script><script src="qrcode.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
-const BASE={classic:['#f7f2e9','#2b2520','#6b6057','#2b2520','#87602a'],christmas:['#0f2a1f','#f6efe2','#d3c9b4','#d4af5f','#f0808a'],thanksgiving:['#3a2114','#f8ecd9','#dcc6a8','#eba95a','#eba95a'],football:['#17301c','#f5f3ea','#cbd3c4','#ffffff','#e9b872'],bbq:['#fff6e6','#33231a','#6d584a','#a82a1c','#a82a1c'],newyear:['#12131c','#f4f0e6','#c4c0b4','#e3c46f','#e3c46f'],valentine:['#3b101d','#fbeaec','#e2c0c6','#ffb3c0','#ffb3c0'],spring:['#f6f8ec','#2c3527','#5c6853','#3f6b3a','#a14568'],halloween:['#1a1320','#f5ecdf','#cbbfd0','#ff9a3c','#ff9a3c'],birthday:['#fff8f2','#2f2738','#655b70','#7a3fa0','#c03a63'],vikings:['#35176b','#ffffff','#d9cdef','#ffc62f','#ffc62f'],wild:['#0f3b2c','#f3ead6','#cfc8b2','#ffffff','#eab54d']};
+const BASE=BASELOOKS;
 let m=null,auth=null;try{const d=JSON.parse(localStorage.getItem('menu-maker-v1')||'null');m=d.menus[Math.min(d.cur|0,d.menus.length-1)];auth=JSON.parse(localStorage.getItem('menu-maker-auth')||'null');}catch(e){}
 m=m||{title:'',theme:'classic',guests:[]};
-let tent=true,plain=false,goal=auth&&auth.owner?'main':'menu';
+let tent=true,plain=false,goal=auth&&auth.owner&&m.main?'main':'menu';
 const X=Object.hasOwn(XMAS,m.theme)?XMAS[m.theme]:null,C=()=>plain?['#ffffff','#222222','#555555','#222222','#8a6a35']:X?X.c:BASE[m.theme]||BASE.classic;
 const sheets=(cards,cols,per)=>{const out=[];for(let i=0;i<cards.length;i+=per)out.push(el('div',{className:'sheet',style:'grid-template-columns:repeat('+cols+',max-content)'},...cards.slice(i,i+per)));return out;};
 const tick=(t,v,f)=>{const i=el('input',{type:'checkbox',checked:v});i.onchange=()=>{f(i.checked);draw();};return el('label',{},i,t);};
 const printBtn=()=>el('button',{type:'button',className:'main',textContent:'Print',onclick:()=>print()});
 function face(n,c,k){const a=el('div',{className:'nm',textContent:n});a.style.color=c[3];if(n.length>9)a.style.fontSize=Math.max(16,42*9/n.length)+'pt';const f=el('div',{className:'face '+k},a);f.style.setProperty('--f',c[4]);return f;}
 function places(){const c=C(),g=(m.guests||[]).filter(Boolean);$('h').textContent='Place cards';
-  $('note').textContent=g.length?g.length+' guests. Cut along the dashed lines'+(tent?', then fold in half so they stand up.':'.')+' Print on card stock if you have it.':'Add your guests on the Create page first, one name per line.';
-  $('o').replaceChildren(...(g.length?[printBtn(),tick('Fold to stand up',tent,v=>tent=v),tick('White background (saves ink)',plain,v=>plain=v)]:[el('a',{className:'btn main',href:'make.html#guests',textContent:'Add guests'})]));
+  $('note').textContent=g.length?g.length+' guests. Cut along the dashed lines'+(tent?', then fold in half so they stand up.':'.')+' Print on card stock if you have it.':'Add your guests first, one name per line.';
+  $('o').replaceChildren(...(g.length?[printBtn(),tick('Fold to stand up',tent,v=>tent=v),tick('White background (saves ink)',plain,v=>plain=v)]:[el('a',{className:'btn main',href:'make.html#edit/guests',textContent:'Add guests'})]));
   return sheets(g.map(n=>{const d=el('div',{className:'card '+(tent?'tent':'flat')},...(tent?[face(n,c,'up')]:[]),face(n,c,tent?'dn':''));d.style.background=c[0];return d;}),2,tent?4:8);}
 function qr(){const c=C(),home=new URL('./',location.href).href,saved=auth&&m.rev,url=goal==='main'?home:saved?home+'?m='+m.sid:'';$('h').textContent='QR code cards';
   const which=el('select',{},el('option',{value:'main',textContent:'Opens the main page'}),el('option',{value:'menu',textContent:'Opens “'+(m.title||'this menu')+'”'}));which.setAttribute('aria-label','What the code opens');which.value=goal;which.onchange=()=>{goal=which.value;draw();};
-  $('note').textContent=url?'Four to a page. Guests point their phone camera at the code to open the menu. It works anywhere, on any wifi.':'Sign in on the Create page and save this menu first, so the code has something to open.';
-  $('o').replaceChildren(...(url?[printBtn()]:[el('a',{className:'btn main',href:'make.html',textContent:'Go to Create'})]),...(auth&&auth.owner?[which]:[]),...(url?[tick('White background (saves ink)',plain,v=>plain=v)]:[]));
+  $('note').textContent=url?'Four to a page. Guests point their phone camera at the code to open the menu. It works anywhere, on any wifi.':'Sign in and save this menu first, so the code has something to open.';
+  $('o').replaceChildren(...(url?[printBtn()]:[el('a',{className:'btn main',href:'make.html',textContent:'Go to sign in'})]),...(auth&&auth.owner?[which]:[]),...(url?[tick('White background (saves ink)',plain,v=>plain=v)]:[]));
   if(!url)return [];const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+='M'+x+' '+y+'h1v1h-1z';
   return sheets([0,1,2,3].map(()=>{const t=el('div',{className:'top'});
     if(X&&X.photo&&!plain){t.style.backgroundImage='linear-gradient(to top,'+c[0]+',transparent 45%),url('+(X.own?X.photo+'-tv.jpg':X.photo+'?auto=format&fit=max&q=80&w=1200')+')';t.style.backgroundPosition=X.own?'50% 60%':X.pos;}else if(X&&X.art)t.innerHTML=X.art[0]+X.art[1];else t.style.height='.55in';

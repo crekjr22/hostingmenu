@@ -9,71 +9,111 @@
 <style>
 :root{--bg:#f7f2e9;--card:#fffdf8;--ink:#2b2520;--mute:#6b6057;--line:#d9cdbb;--gold:#87602a;--red:#a33327}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26211d;--ink:#f1e9dc;--mute:#b5a897;--line:#453c33;--gold:#d8b06e;--red:#ee8a7d}}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:28px 18px 130px}
-h1{font:600 36px/1.1 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+main{max-width:600px;margin:0 auto;padding:22px 18px 130px}
+h1{font:600 38px/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
 p{margin:0 0 14px;color:var(--mute);font-size:15px}
-label{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
-input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;min-width:0}
 textarea{resize:vertical}
-button,.btn{font:inherit;font-weight:600;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 15px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-webkit-date-and-time-value{text-align:left}
+button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 16px;min-height:48px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:center}
-.row>select,.row>input{flex:1;min-width:0}
+.main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.wide{width:100%}
+.text{background:none;border:0;color:var(--gold);padding:8px 4px;min-height:44px}
+.del{color:var(--red)}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
+.sq{width:46px;padding:0;flex:none;background:none;border-color:transparent;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #nav{position:sticky;top:0;z-index:3;border-bottom:1px solid;padding:env(safe-area-inset-top) 6px 0}
 #nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;margin:0 auto}
 #nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font:600 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;color:inherit}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav{background:var(--bg);border-color:var(--line);color:var(--mute)}#nav a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
-input,select{min-height:48px;min-width:0}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-webkit-date-and-time-value{text-align:left}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sq{width:44px;padding:0;flex:none}
-.course{border-top:2px solid var(--gold);margin-top:28px;padding-top:14px}
-.course>.row input{font-weight:600}
-.dish{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags button{font-size:13px;padding:6px 12px;min-height:38px;border-radius:999px;font-weight:400}
-.tags button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
-.add{width:100%;margin-top:12px;border-style:dashed;color:var(--gold)}
-.del{color:var(--red)}
+/* switches */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:14px 0 18px}
+.seg button{border:0;background:none;min-height:42px;padding:6px 4px;font-size:15px;color:var(--mute);border-radius:9px}
+.seg [aria-pressed=true]{background:var(--gold);color:var(--bg)}
+/* sign in */
+#welcome{max-width:420px;margin:4vh auto 0}
+#err{color:var(--red);font-weight:600;margin:14px 0 0}#err:empty{display:none}#go{margin-top:20px}#skip{margin:10px auto 0}
+/* list */
+.mcard{width:100%;justify-content:flex-start;text-align:left;gap:14px;padding:12px;margin:0 0 10px;border-radius:14px}
+.mcard i{flex:none;width:58px;height:58px;border-radius:10px;background-size:cover;background-position:50% 50%;display:grid;place-items:center;font:600 25px 'Cormorant Garamond',Georgia,serif}
+.mcard span{min-width:0;flex:1;overflow-wrap:anywhere}.mcard small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;color:var(--mute);font-size:15px}
+/* editor */
+#back{margin:-8px 0 0 -4px}#title{font:600 27px/1.2 'Cormorant Garamond',Georgia,serif}
+#state{font-size:14px;color:var(--mute)}
+.sec{margin:0 0 26px}.sec>.row{border-bottom:2px solid var(--gold)}
+.sec>.row input{background:none;border:0;font-weight:600;font-size:17px;padding:8px 0;color:var(--gold)}
+.dish{border-bottom:1px solid var(--line);padding:4px 0}
+.dish>.row input{background:none;border-color:transparent;padding-left:4px;font-weight:600}
+.dish>.row input:focus{background:var(--card);border-color:var(--line)}
+.sum{display:block;width:100%;text-align:left;background:none;border:0;min-height:0;padding:0 4px 10px;font-weight:400;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.more{display:grid;gap:8px;padding:2px 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags button{font-size:14px;padding:6px 12px;min-height:40px;border-radius:999px;font-weight:400}
+.tags [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.looks button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;border-radius:12px;font-size:13px;line-height:1.25;font-weight:400}
+.looks i{display:grid;place-items:center;height:70px;background-size:cover;background-position:50% 50%;font:600 27px 'Cormorant Garamond',Georgia,serif}.looks span{display:block;padding:7px 5px 9px}
+.looks [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);font-weight:600}
+.danger{border-top:1px solid var(--line);margin-top:30px;padding-top:12px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
-.bar .row{max-width:604px;margin:0 auto}.bar .row>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
-#acct{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;margin:16px 0}#acct p{margin:4px 0 0}#acct .two{margin-top:12px}#err:empty{display:none}#err{color:var(--red)}[hidden]{display:none!important}
-.two .btn{min-width:0}
-.main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
-#say{max-width:604px;margin:0 auto;font-size:14px;color:var(--ink)}#say:not(:empty){padding-bottom:8px}
-#say input{margin-top:6px}
+.bar .row{max-width:564px;margin:0 auto}.bar .row>*{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}
+#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+#say:empty{display:none}#say button{display:inline;background:none;border:0;color:inherit;text-decoration:underline;padding:0 0 0 10px;min-height:0}#say input{margin-top:8px}
 </style></head><body>
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
 <main>
-<h1>Make a menu</h1>
-<p>Fill it in, then share the link. It opens on phones and fills the screen on a TV.</p>
-<section id="acct" hidden>
-<div id="out"><b>Save your menus</b><p>Pick a name and PIN so your menus are never lost. Sign in on any phone or computer to get them back.</p>
+<section id="welcome" hidden>
+<h1>Host a dinner</h1><p>Make a menu, share it with your guests, and put it on your TV.</p>
+<div class="seg"><button type="button" id="isnew">I’m new</button><button type="button" id="isback">Sign in</button></div>
+<p id="hint"></p>
 <form id="form"><label for="who">Name</label><input id="who" autocomplete="username" maxlength="30" autocapitalize="words">
-<label for="pin">PIN (6 or more numbers or letters)</label><input id="pin" type="password" autocomplete="current-password" maxlength="64">
-<p id="err" role="alert"></p><div class="two"><button type="submit" class="main" id="join">Create my account</button><button type="button" id="login">Sign in</button></div></form></div>
-<div id="in"><div class="row"><span id="state" role="status" style="flex:1"></span><button type="button" id="bye">Sign out</button></div>
-<div class="two" id="own" hidden style="margin-top:10px"><button type="button" id="getmain">Edit the main page</button><button type="button" class="main" id="setmain">Put this on the main page</button></div></div>
+<label for="pin" id="pinl">PIN</label><input id="pin" type="password" autocomplete="current-password" maxlength="64">
+<p id="err" role="alert"></p><button type="submit" class="main wide" id="go"></button></form>
+<button type="button" class="text" id="skip">Try it without an account</button>
 </section>
-<label for="pick">My menus</label>
-<div class="row"><select id="pick"></select><button id="new" type="button">New</button></div>
-<label for="title">Title</label><input id="title" maxlength="120" placeholder="Taco night">
-<label for="subtitle">Subtitle (optional)</label><input id="subtitle" maxlength="200" placeholder="Come hungry">
-<div class="two"><div><label for="date">Date (optional)</label><input id="date" type="date"></div>
-<div><label for="theme">Look</label><select id="theme"></select></div></div>
+
+<section id="list" hidden>
+<h1 id="hi">Your menus</h1><p id="lead"></p>
+<div class="note" id="warn" hidden><span>Not signed in, so menus stay on this device only.</span><button type="button" class="text" id="warnin">Sign in</button></div>
+<div id="cards"></div>
+<button type="button" class="main wide" id="new">+ New menu</button>
+<a class="btn wide" href="recipes.html#plans" style="margin-top:10px">Start from a ready-made meal plan</a>
+<div class="foot" id="foot"><span id="as"></span><button type="button" class="text" id="bye">Sign out</button></div>
+</section>
+
+<section id="edit" hidden>
+<div class="row" style="justify-content:space-between"><button type="button" class="text" id="back">‹ All menus</button><span id="state" role="status"></span></div>
+<input id="title" maxlength="120" placeholder="Name your menu" aria-label="Menu name">
+<div class="seg" id="tabs"><button type="button" data-t="">Dishes</button><button type="button" data-t="look">Look</button><button type="button" data-t="guests">Guests</button></div>
+<div id="t-">
+<div class="row" style="justify-content:flex-end;margin:-12px 0 2px"><button type="button" class="text del" id="clear">Clear menu</button></div>
 <div id="courses"></div>
-<button class="add" id="addc" type="button">+ Add a section</button>
-<label for="note">Closing note (optional)</label><textarea id="note" rows="2" maxlength="400" placeholder="Thanks for joining us."></textarea>
-<label for="guests">Guests, one per line (for place cards, never shown on your menu)</label><textarea id="guests" rows="4" placeholder="Karen&#10;Mike"></textarea>
-<div class="course"><b>Extras</b>
-<div class="two" style="margin-top:10px"><a class="btn" id="pc" href="cards.html#places">Place cards</a><a class="btn" id="qc" href="cards.html#qr">QR code cards</a><a class="btn" href="recipes.html#shop">Shopping list</a><a class="btn" href="recipes.html#book">Recipe book</a></div>
-<div id="favs" hidden><label>Guest favorites</label><p id="favlist" style="margin:0 0 10px"></p><button type="button" id="favclear">Clear hearts for a new dinner</button></div></div>
-<p style="margin-top:26px"><button class="del" id="del" type="button">Delete this menu</button></p>
+<div class="two"><button type="button" id="addc">+ Add a section</button><a class="btn" id="torec" href="recipes.html">Add from recipes</a></div>
+<div class="danger"><button type="button" class="text del" id="del">Delete menu</button></div>
+</div>
+<div id="t-look" hidden>
+<div class="looks" id="looks"></div>
+<label for="subtitle">Subtitle</label><input id="subtitle" maxlength="200" placeholder="Come hungry">
+<label for="date">Date</label><input id="date" type="date">
+<label for="note">Closing note</label><textarea id="note" rows="2" maxlength="400" placeholder="Thanks for joining us."></textarea>
+</div>
+<div id="t-guests" hidden>
+<label for="guests" style="margin-top:0">Guests, one per line</label><textarea id="guests" rows="6" placeholder="Karen&#10;Mike"></textarea><p style="margin-top:6px">Only for your place cards. Names never show on your menu.</p>
+<div class="two"><a class="btn" id="pc" href="cards.html#places">Place cards</a><a class="btn" id="qc" href="cards.html#qr">QR code cards</a><a class="btn" href="recipes.html#shop">Shopping list</a><a class="btn" href="recipes.html#book/menu">Recipe book</a></div>
+<div id="favs" hidden><label>Guest favorites</label><p id="favlist"></p><button type="button" class="text" id="favclear">Clear hearts for a new dinner</button></div>
+</div>
+</section>
 </main>
-<div class="bar"><div id="say" role="status"></div><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><a class="btn" id="tv" target="_blank" rel="noopener" href="./?tv">TV view</a><button class="main" id="share" type="button">Share link</button></div></div>
+<div class="bar" id="bar" hidden><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><button type="button" id="share">Share link</button><button type="button" class="main" id="publish" hidden>Publish</button></div></div>
+<div id="say" role="status"></div>
 <script src="config.js"></script>
 <script src="looks.js"></script>
 <script>
@@ -86,13 +126,13 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const dish=()=>({name:'',desc:'',pair:'',tags:''});
 const blank=()=>({title:'',subtitle:'',date:'',note:'',theme:'classic',courses:['Appetizers','Mains','Sides','Dessert','Drinks'].map(name=>({name,items:[dish()]}))});
 const S=(v,n)=>typeof v==='string'?v.slice(0,n):'';
-const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,10),note:S(m.note,400),theme:Object.hasOwn(LOOKS,m.theme)||m.theme==='xmas-family'?m.theme:'classic',
+const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,10),note:S(m.note,400),theme:Object.hasOwn(LOOKS,m.theme)||(Object.hasOwn(XMAS,m.theme)&&XMAS[m.theme].own)?m.theme:'classic',
   courses:(Array.isArray(m.courses)?m.courses:[]).slice(0,20).map(c=>({name:S(c&&c.name,80),items:(c&&Array.isArray(c.items)?c.items:[]).slice(0,60).map(i=>({name:S(i&&i.name,120),desc:S(i&&i.desc,500),pair:S(i&&i.pair,120),tags:S(i&&i.tags,30)}))}))});
 /* what this browser remembers about each saved menu: id, version, and a fingerprint of the last saved copy */
 const guests=g=>(Array.isArray(g)?g:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.replace(/\s+/g,' ').trim().slice(0,60)).slice(0,200);
 /* clean() is what guests may see. full() adds the private guest list, and only goes to your own account. */
-const full=m=>({...clean(m),guests:guests(m.guests)});
-const keep=m=>{const o=full(m);if(m.sid){o.sid=S(m.sid,12);o.rev=m.rev|0;o.base=S(m.base,20);}if(m.main)o.main=1;return o;};
+const full=m=>({...clean(m),guests:guests(m.guests),...(m.main?{main:1}:{})});
+const keep=m=>{const o=full(m);if(m.sid){o.sid=S(m.sid,12);o.rev=m.rev|0;o.base=S(m.base,20);}if(m.main)o.pub=S(m.pub,20);return o;};
 let db={cur:0,menus:[],gone:[]},canSave=true;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.map(keep),gone:d.gone||[]};}catch(e){}
 /* --- link format: z = compressed, j = plain --- */
@@ -103,71 +143,29 @@ async function pack(m){const o=clean(m);o.courses=o.courses.map(c=>({name:c.name
   try{return 'z'+b64(await pipe(u,new CompressionStream('deflate-raw')));}catch(e){return 'j'+b64(u);}}
 async function unpack(c){let u=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
   if(c[0]==='z')u=await pipe(u,new DecompressionStream('deflate-raw'));return clean(JSON.parse(new TextDecoder().decode(u)));}
-const h=/^#m=([jz][\w-]+)/.exec(location.hash);let hello='';
-if(h){try{const m=await unpack(h[1]);db.menus.push(m);db.cur=db.menus.length-1;hello='This is your own copy. Changes here don’t affect the original.';}catch(e){hello='That menu link looks incomplete, so it couldn’t be copied.';}
-  history.replaceState(null,'',location.pathname);}
-if(!db.menus.length){db.menus.push(blank());db.cur=0;}
-db.cur=Math.min(Math.max(db.cur,0),db.menus.length-1);
-const M=()=>db.menus[db.cur];
-const say=(...x)=>{$('say').replaceChildren(...x);};
+
+const M=()=>db.menus[db.cur],API=window.MENU_API,AKEY='menu-maker-auth';
+let auth=null;try{auth=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+let skipped=false;try{skipped=sessionStorage.getItem('menu-skip')==='1';}catch(e){}
+let st;const say=(...x)=>{clearTimeout(st);$('say').replaceChildren(...x);if(x.length&&!$('say').querySelector('input'))st=setTimeout(()=>$('say').replaceChildren(),6500);};
 let timer,code='',job=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){if(canSave){canSave=false;say('This browser isn’t keeping saved menus. Share the link to yourself so you don’t lose it.');}}}
-async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./#m='+c;$('tv').href='./?tv#m='+c;}
-function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();names();push();}
-function names(){const p=$('pick');p.replaceChildren(...db.menus.map((m,i)=>el('option',{value:i,textContent:m.title.trim()||'Untitled menu'})));p.value=db.cur;}
-function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
-function draw(){
-  const m=M();for(const k of ['title','subtitle','date','note','theme'])$(k).value=m[k];
-  $('guests').value=(m.guests||[]).join('\n');favs();
-  $('courses').replaceChildren(...m.courses.map((c,ci)=>{
-    const up=el('button',{type:'button',className:'sq',textContent:'↑',ariaLabel:'Move section up',disabled:!ci,onclick(){m.courses.splice(ci-1,0,m.courses.splice(ci,1)[0]);redo();}});
-    const x=el('button',{type:'button',className:'sq del',textContent:'✕',ariaLabel:'Remove section',onclick(){if(!c.items.some(i=>i.name)||confirm('Remove “'+(c.name||'this section')+'” and its dishes?')){m.courses.splice(ci,1);redo();}}});
-    const box=el('div',{className:'course'},el('div',{className:'row'},field(c,'name',{placeholder:'Section name',maxLength:80}),up,x));
-    c.items.forEach((it,ii)=>{
-      const tags=el('div',{className:'tags'},...Object.entries(TAGS).map(([t,lab])=>{const b=el('button',{type:'button',textContent:lab});
-        const has=()=>it.tags.split(' ').includes(t);b.setAttribute('aria-pressed',has());
-        b.onclick=()=>{const s=new Set(it.tags.split(' ').filter(Boolean));s.has(t)?s.delete(t):s.add(t);it.tags=[...s].join(' ');b.setAttribute('aria-pressed',has());changed();};return b;}));
-      box.append(el('div',{className:'dish'},el('div',{className:'row'},field(it,'name',{placeholder:'Dish',maxLength:120}),
-        el('button',{type:'button',className:'sq del',textContent:'✕',ariaLabel:'Remove dish',onclick(){c.items.splice(ii,1);redo();}})),
-        field(it,'desc',{placeholder:'Description (optional)',maxLength:500,rows:2},'textarea'),field(it,'pair',{placeholder:'Pairs with (optional)',maxLength:120}),tags));});
-    box.append(el('button',{type:'button',className:'add',textContent:'+ Add a dish',onclick(){c.items.push(dish());redo();const d=$('courses').children[ci].querySelectorAll('.dish');d[d.length-1].querySelector('input').focus();}}));
-    return box;}));}
-const redo=()=>{draw();changed();};
-$('theme').append(...Object.entries(LOOKS).map(([v,t])=>el('option',{value:v,textContent:t})));
-for(const k of ['title','subtitle','date','note','theme'])$(k).oninput=()=>{M()[k]=$(k).value;changed();};
-$('guests').oninput=()=>{M().guests=guests($('guests').value.split('\n'));changed();};
-for(const id of ['pc','qc'])$(id).onclick=()=>{clearTimeout(timer);save();};
-$('pick').onchange=()=>{db.cur=+$('pick').value;say();redo();};
-$('new').onclick=()=>{db.menus.push(blank());db.cur=db.menus.length-1;say('New menu started.');redo();$('title').focus();};
-$('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();};
-$('del').onclick=()=>{if(!confirm('Delete “'+(M().title||'this menu')+'”?'+(auth?' It will be gone on all your devices.':'')))return;if(M().rev)db.gone.push(M().sid);db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.cur-1);say('Menu deleted.');redo();};
-$('share').onclick=async()=>{
-  if(!M().courses.some(c=>c.items.some(i=>i.name.trim())))return say('Add at least one dish first.');
-  const live=auth&&M().rev,url=new URL('./'+(live?'?m='+M().sid:'')+'#m='+code,location.href).href,tip=live?'This link updates itself when you change the menu.':'If you change the menu later, share it again. The old link keeps the old version.';
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:M().title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
-  try{await navigator.clipboard.writeText(url);say('Link copied. '+tip);}
-  catch(e){const i=el('input',{value:url,readOnly:true,ariaLabel:'Menu link'});say('Copy this link:',i);i.select();}};
-document.querySelector('main').addEventListener('input',()=>say());
-window.addEventListener('pagehide',save);
-/* Recipes added from the recipe book: pick up the newer copy instead of overwriting it. */
-var auth;
-const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(keep),gone:d.gone||[]};draw();names();links();push();}}catch(e){}};
-window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});
-window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
-/* --- saving to the Pi --- */
-const API=window.MENU_API,AKEY='menu-maker-auth';
-var auth=null;try{auth=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){if(canSave){canSave=false;say('This browser isn’t keeping saved menus. Sign in, or share the link to yourself.');}}}
+async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./#m='+c;}
+function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();push();paint();}
 const print=m=>{let h=5381,t=JSON.stringify(full(m));for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length;};
 const filled=m=>!!m.title.trim()||(m.guests||[]).length>0||m.courses.some(c=>c.items.some(i=>i.name.trim()));
-const unsaved=m=>filled(m)&&print(m)!==m.base;
+const unsaved=m=>(filled(m)||m.rev)&&print(m)!==m.base;
 const newId=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789';return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>a[x%32]).join('');};
 async function call(method,path,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
   try{const r=await fetch(API+path,{method,signal:c.signal,headers:{...(body?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth.token}:{})},body:body?JSON.stringify(body):undefined});
     return {s:r.status,b:await r.json()};}catch(e){return {s:0,b:{error:'Can’t reach the Pi right now. Your menu is still safe on this device.'}};}finally{clearTimeout(t);}}
+
 function setAuth(a){auth=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
-function paint(t){if(!API)return;$('acct').hidden=false;$('out').hidden=!!auth;$('in').hidden=!auth;if(!auth)return;
-  $('own').hidden=!auth.owner;$('state').textContent=t||(db.menus.some(unsaved)?'Saving…':'✓ Saved to your account, '+auth.name);
-  if(auth.owner&&!LOOKS['xmas-family']){LOOKS['xmas-family']=XMAS['xmas-family'].name;$('theme').append(el('option',{value:'xmas-family',textContent:LOOKS['xmas-family']}));}}
+/* the owner's main page: published is what was last put up or loaded */
+const pending=m=>!!m.main&&!!m.pub&&print(m)!==m.pub;
+function paint(t){const m=M();$('publish').hidden=!(auth&&auth.owner&&m.main);$('publish').disabled=!pending(m);
+  $('state').textContent=t||(m.main?(pending(m)?'Not published yet':'Published'):auth?(unsaved(m)?'Saving…':m.rev?'✓ Saved':''):'On this device only');
+  if(auth&&auth.owner)for(const k in XMAS)if(XMAS[k].own)LOOKS[k]=XMAS[k].name;}
 let ft=0;async function favs(){const m=M(),id=m.main?'main':m.rev?m.sid:'',n=++ft;$('favs').hidden=true;if(!auth||!API||!id)return;
   const r=await call('GET','/hearts/'+id);if(n!==ft||r.s!==200)return;const e=Object.entries(r.b.hearts).sort((a,b)=>b[1]-a[1]);
   $('favs').hidden=false;$('favlist').textContent=e.length?e.slice(0,8).map(x=>x[0]+' ♥ '+x[1]).join(' · '):'No hearts yet. Guests can tap the heart under any dish.';$('favclear').hidden=!e.length;
@@ -181,7 +179,7 @@ async function sync(pull){
     for(const m of [...db.menus]){if(problem||!unsaved(m))continue;if(!m.sid){m.sid=newId();m.rev=0;save();}
       const fp=print(m),r=await call('PUT','/menus/'+m.sid,{menu:full(m),rev:m.rev|0});
       if(r.s===200){m.rev=r.b.rev;m.base=fp;}
-      else if(r.s===409){const mine={...full(m),title:(m.title||'Menu')+' (my copy)'};Object.assign(m,full(r.b.menu),{rev:r.b.rev});m.base=print(m);db.menus.push(mine);redraw=true;again=true;say('This menu was also changed on another device, so both versions were kept.');}
+      else if(r.s===409){const mine={...full(m),title:(m.title||'Menu')+' (my copy)'};delete mine.main;Object.assign(m,full(r.b.menu),{rev:r.b.rev});m.base=print(m);db.menus.push(mine);redraw=true;again=true;say('This menu was also changed on another device, so both versions were kept.');}
       else if(r.s===404){delete m.sid;delete m.rev;again=true;}
       else problem=r.s===401?401:r.b.error;}
     if(pull&&!problem){const r=await call('GET','/menus');
@@ -195,28 +193,103 @@ async function sync(pull){
         if(auth.owner!==r.b.owner)setAuth({...auth,owner:r.b.owner});}
       else problem=r.s===401?401:r.b.error;}
   }finally{busy=false;}
-  save();if(redraw){draw();names();links();}
-  if(problem===401){setAuth(null);$('err').textContent='Please sign in again. Nothing on this device was lost.';return;}
+  save();if(redraw)show();
+  if(problem===401){setAuth(null);skipped=false;go('');show();$('err').textContent='Please sign in again. Nothing on this device was lost.';return;}
   paint(problem);if(problem)setTimeout(()=>sync(false),30000);
   else if(again){const p=again===true||again==='push'?false:again;again=false;sync(p);}}
-async function enter(path){const name=$('who').value.trim(),pin=$('pin').value.trim();$('err').textContent='';
+
+/* --- which screen --- */
+const go=h=>{if(location.hash.slice(1)===h)show();else location.hash=h;};
+function show(){const h=location.hash.slice(1),ed=h.startsWith('edit'),need=API&&!auth&&!skipped&&!ed;
+  $('welcome').hidden=!need;$('list').hidden=need||ed;$('edit').hidden=!ed;$('bar').hidden=!ed;
+  if(need)mode(isNew);else if(ed)draw(h.slice(5));else list();}
+window.addEventListener('hashchange',()=>{say();show();scrollTo(0,0);});
+/* --- sign in --- */
+let isNew=true;try{isNew=localStorage.getItem('menu-been')!=='1';}catch(e){}
+function mode(n){isNew=n;$('isnew').setAttribute('aria-pressed',n);$('isback').setAttribute('aria-pressed',!n);$('go').textContent=n?'Create my account':'Sign in';
+  $('hint').textContent=n?'Pick a name and a PIN. That’s how you get your menus back on any phone or computer.':'Welcome back. Enter the name and PIN you picked.';$('pinl').textContent=n?'PIN (6 or more numbers or letters)':'PIN';$('pin').autocomplete=n?'new-password':'current-password';}
+$('isnew').onclick=()=>{$('err').textContent='';mode(true);};$('isback').onclick=()=>{$('err').textContent='';mode(false);};
+$('form').onsubmit=async e=>{e.preventDefault();const name=$('who').value.trim(),pin=$('pin').value.trim();$('err').textContent='';
   if(!name||!pin){$('err').textContent='Fill in both your name and a PIN.';return;}
-  $('join').disabled=$('login').disabled=true;const r=await call('POST',path,{name,pin});$('join').disabled=$('login').disabled=false;
-  if(r.s!==200){$('err').textContent=r.s===0?'Can’t reach the Pi right now. Try again in a few minutes.':r.b.error;return;}
-  $('pin').value='';setAuth(r.b);say(path==='/join'?'You’re all set. Remember your name and PIN.':'Welcome back, '+r.b.name+'.');sync(true);}
-$('form').onsubmit=e=>e.preventDefault();
-$('who').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pin').focus();}};
-$('join').onclick=e=>{e.preventDefault();enter('/join');};$('login').onclick=()=>enter('/login');
-$('pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('err').textContent='Tap Create my account if you’re new, or Sign in if you’ve been here before.';}};
-$('bye').onclick=async()=>{await sync(false);if(db.menus.some(unsaved)&&!confirm('Some changes haven’t been saved to the Pi yet. Sign out anyway and lose them?'))return;
-  await call('POST','/logout',{});db={cur:0,menus:[blank()],gone:[]};save();setAuth(null);draw();names();links();say('Signed out. Your menus are safe in your account.');};
-$('getmain').onclick=async()=>{say('Loading the main page…');const r=await call('GET','/main');if(r.s!==200)return say(r.b.error);const m=full(r.b.menu);
-  let i=db.menus.findIndex(x=>x.main);if(i>=0){if(filled(db.menus[i])&&print(db.menus[i])!==print(m)&&!confirm('Replace your working copy with what’s on the main page now?')){db.cur=i;return redo();}Object.assign(db.menus[i],m);}
-  else{db.menus.push({...m,main:1});i=db.menus.length-1;}db.cur=i;redo();say('This is what’s on the main page. Make your changes, then tap Put this on the main page.');};
-$('setmain').onclick=async()=>{if(!confirm('Put “'+(M().title||'this menu')+'” on the main page for everyone?'))return;say('Updating the main page…');
-  const r=await call('POST','/main',{menu:full(M())});say(r.s===200?'Done. Everyone will see it within a few minutes.':r.b.error);};
-window.addEventListener('focus',()=>sync(true));window.addEventListener('online',()=>sync(true));
-paint();draw();names();await links();save();if(hello)say(hello);sync(true);
+  $('go').disabled=true;const r=await call('POST',isNew?'/join':'/login',{name,pin});$('go').disabled=false;
+  if(r.s!==200){$('err').textContent=r.s===0?'Can’t reach the menu saver right now. Try again in a few minutes.':r.b.error;return;}
+  $('pin').value='';try{localStorage.setItem('menu-been','1');}catch(e){}setAuth(r.b);await sync(true);go('');show();say(isNew?'You’re all set, '+r.b.name+'. Remember your PIN.':'Welcome back, '+r.b.name+'.');};
+$('skip').onclick=()=>{skipped=true;try{sessionStorage.setItem('menu-skip','1');}catch(e){}show();};
+$('warnin').onclick=()=>{skipped=false;try{sessionStorage.removeItem('menu-skip');}catch(e){}go('');show();};
+$('bye').onclick=async()=>{await sync(false);if(db.menus.some(unsaved)&&!confirm('Some changes haven’t been saved yet. Sign out anyway and lose them?'))return;
+  await call('POST','/logout',{});db={cur:0,menus:[blank()],gone:[]};save();skipped=false;try{sessionStorage.removeItem('menu-skip');}catch(e){}isNew=false;setAuth(null);show();say('Signed out. Your menus are safe in your account.');};
+/* --- list of menus --- */
+const colors=k=>XMAS[k]?XMAS[k].c:BASELOOKS[k]||BASELOOKS.classic;
+function swatch(k){const c=colors(k),x=XMAS[k],i=el('i',{textContent:x&&x.photo?'':'Aa'});i.style.backgroundColor=c[0];i.style.color=c[3];
+  if(x&&x.photo)i.style.backgroundImage='url('+(x.own?x.photo+'-phone.jpg':x.photo+'?auto=format&fit=crop&w=240&h=160&q=60')+')';return i;}
+const count=m=>m.courses.reduce((n,c)=>n+c.items.filter(i=>i.name.trim()).length,0);
+function card(m,t,sub,fn){const b=el('button',{type:'button',className:'mcard',onclick:fn},swatch(m?m.theme:'christmas'),el('span',{},t,el('small',{textContent:sub})));return b;}
+function list(){const mine=db.menus.filter(m=>!m.main&&filled(m)),own=auth&&auth.owner,mm=db.menus.find(m=>m.main);
+  $('hi').textContent=own||mine.length?'Your menus':'Make a menu';$('lead').textContent=own||mine.length?'':'Start fresh, or pick a meal plan and change anything you like.';$('lead').hidden=!!(own||mine.length);
+  $('warn').hidden=!API||!!auth;$('foot').hidden=!auth;if(auth)$('as').textContent='Signed in as '+auth.name;
+  $('cards').replaceChildren(...(own?[card(mm,'Main page',(mm&&mm.title?mm.title+' · ':'')+(mm&&pending(mm)?'changes not published yet':'what everyone sees at your link'),openMain)]:[]),
+    ...mine.map(m=>card(m,m.title.trim()||'Untitled menu',count(m)+(count(m)===1?' dish':' dishes'),()=>{db.cur=db.menus.indexOf(m);save();go('edit');})));}
+$('new').onclick=()=>{let i=db.menus.findIndex(m=>!m.main&&!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');$('title').focus();};
+async function openMain(){say('Opening…');const r=await call('GET','/main');if(r.s!==200)return say(r.b.error);const m=full({...r.b.menu,main:1});let i=db.menus.findIndex(x=>x.main);
+  if(i<0){db.menus.push({...m});i=db.menus.length-1;db.menus[i].pub=print(m);}
+  else if(print(db.menus[i])===print(m)||db.menus[i].pub===print(db.menus[i])||!confirm('You have changes here that were never published. Keep working on them?')){Object.assign(db.menus[i],m);db.menus[i].pub=print(m);}
+  else db.menus[i].pub=print(m);
+  db.cur=i;say();save();push();go('edit');}
+/* --- editor --- */
+function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props['label']||props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
+let open=null;
+function draw(tab){const m=M();if(tab===undefined)tab=location.hash.slice(6);if(!$('t-'+tab))tab='';
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===tab);for(const t of ['','look','guests'])$('t-'+t).hidden=t!==tab;
+  for(const k of ['title','subtitle','date','note'])if(document.activeElement!==$(k))$(k).value=m[k];
+  if(document.activeElement!==$('guests'))$('guests').value=(m.guests||[]).join('\n');if(tab==='guests')favs();
+  paint();if(tab==='look')$('looks').replaceChildren(...Object.keys(LOOKS).sort((a,b)=>(XMAS[b]&&XMAS[b].own?1:0)-(XMAS[a]&&XMAS[a].own?1:0)).map(k=>{const b=el('button',{type:'button',onclick(){m.theme=k;changed();for(const x of $('looks').children)x.setAttribute('aria-pressed',x===b);}},swatch(k),el('span',{textContent:LOOKS[k].replace('Christmas: ','').replace(' (photo)','')}));b.setAttribute('aria-pressed',m.theme===k);return b;}));
+  $('courses').replaceChildren(...m.courses.map((c,ci)=>{
+    const up=el('button',{type:'button',className:'sq',textContent:'↑',ariaLabel:'Move section up',disabled:!ci,onclick(){m.courses.splice(ci-1,0,m.courses.splice(ci,1)[0]);redo();}});
+    const x=el('button',{type:'button',className:'sq',textContent:'✕',ariaLabel:'Remove section',onclick(){const was=m.courses;m.courses=was.filter(z=>z!==c);redo();undo((c.name||'Section')+' removed.',()=>{m.courses=was;});}});
+    const box=el('div',{className:'sec'},el('div',{className:'row'},field(c,'name',{placeholder:'Section name',maxLength:80}),up,x));
+    c.items.forEach(it=>{
+      const sum=el('button',{type:'button',className:'sum'}),more=el('div',{className:'more',hidden:open!==it}),d=field(it,'desc',{placeholder:'Description',maxLength:500,rows:3},'textarea');
+      const label=()=>{const g=it.tags.split(' ').filter(t=>TAGS[t]).map(t=>TAGS[t]);sum.textContent=[it.desc,g.join(', ')].filter(Boolean).join(' · ')||'Add a description';sum.hidden=!more.hidden||!it.name.trim();sum.setAttribute('aria-expanded',!more.hidden);};
+      const tags=el('div',{className:'tags'},...Object.entries(TAGS).map(([t,lab])=>{const b=el('button',{type:'button',textContent:lab}),has=()=>it.tags.split(' ').includes(t);b.setAttribute('aria-pressed',has());
+        b.onclick=()=>{const s=new Set(it.tags.split(' ').filter(Boolean));s.has(t)?s.delete(t):s.add(t);it.tags=[...s].join(' ');b.setAttribute('aria-pressed',has());changed();};return b;}));
+      const flip=v=>{more.hidden=!v;open=v?it:null;label();if(v)d.focus();};sum.onclick=()=>flip(true);
+      more.append(d,field(it,'pair',{placeholder:'Pairs with',maxLength:120}),tags,el('button',{type:'button',className:'text',textContent:'Done',onclick(){flip(false);}}));
+      const n=field(it,'name',{placeholder:'Dish name',maxLength:120}),old=n.oninput;n.oninput=()=>{old();label();};
+      n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};label();
+      box.append(el('div',{className:'dish'},el('div',{className:'row'},n,el('button',{type:'button',className:'sq',textContent:'✕',ariaLabel:'Remove '+(it.name||'dish'),onclick(){const was=c.items;c.items=was.filter(z=>z!==it);redo();if(it.name)undo(it.name+' removed.',()=>{c.items=was;});}})),sum,more));});
+    const add=()=>{c.items.push(dish());redo();const q=$('courses').children[ci].querySelectorAll('.dish');q[q.length-1].querySelector('input').focus();};
+    box.append(el('button',{type:'button',className:'text',textContent:'+ Add a dish',onclick:add}));return box;}));}
+const redo=()=>{draw();changed();};
+const undo=(t,f)=>say(t,el('button',{type:'button',textContent:'Undo',onclick(){f();redo();say();}}));
+for(const b of $('tabs').children)b.onclick=()=>go('edit'+(b.dataset.t?'/'+b.dataset.t:''));
+$('back').onclick=()=>go('');
+for(const k of ['title','subtitle','date','note'])$(k).oninput=()=>{M()[k]=$(k).value;changed();};
+$('guests').oninput=()=>{M().guests=guests($('guests').value.split('\n'));changed();};
+for(const id of ['pc','qc','torec'])$(id).onclick=()=>{clearTimeout(timer);save();};
+$('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();const q=$('courses').lastChild;q.querySelector('input').focus();};
+$('clear').onclick=()=>{const m=M(),was={title:m.title,subtitle:m.subtitle,date:m.date,note:m.note,courses:m.courses},b=blank();if(!count(m)&&!m.title)return say('This menu is already empty.');
+  Object.assign(m,{title:'',subtitle:'',date:'',note:'',courses:b.courses});redo();scrollTo(0,0);undo('Menu cleared. '+(m.main?'Guests still see the old one until you publish.':'Your look and guest list are still here.'),()=>Object.assign(m,was));};
+$('del').onclick=()=>{const m=M();if(m.main)return say('The main page can’t be deleted. Use Clear menu to start over.');if(!confirm('Delete “'+(m.title||'this menu')+'”?'+(auth?' It will be gone on all your devices.':'')))return;
+  if(m.rev)db.gone.push(m.sid);db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=0;save();push();go('');say('Menu deleted.');};
+$('share').onclick=async()=>{const m=M();if(!count(m))return say('Add at least one dish first.');
+  const live=auth&&m.rev,url=m.main?new URL('./',location.href).href:new URL('./'+(live?'?m='+m.sid:'')+'#m='+code,location.href).href,tip=m.main||live?'This link always shows the latest version.':'Sign in to get a link that updates itself.';
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:m.title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(url);say('Link copied. '+tip);}
+  catch(e){const i=el('input',{value:url,readOnly:true,ariaLabel:'Menu link'});say('Copy this link:',i);i.select();}};
+$('publish').onclick=async()=>{const m=M();if(!count(m))return say('Add at least one dish first.');$('publish').disabled=true;const fp=print(m),r=await call('POST','/main',{menu:full(m)});
+  if(r.s===200){m.pub=fp;save();say('Published. Everyone will see it within a few minutes.');}else say(r.b.error);paint();};
+window.addEventListener('pagehide',save);
+/* Dishes added from the recipe book: pick up the newer copy instead of overwriting it. */
+const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(keep),gone:d.gone||[]};show();links();push();}}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+window.addEventListener('focus',()=>{if(!open)sync(true);});window.addEventListener('online',()=>sync(true));
+/* --- start --- */
+const h=/^#m=([jz][\w-]+)/.exec(location.hash);let hello='';
+if(h){try{const m=await unpack(h[1]);db.menus.push(m);db.cur=db.menus.length-1;hello='This is your own copy. Changes here don’t affect the original.';}catch(e){hello='That menu link looks incomplete, so it couldn’t be copied.';}
+  history.replaceState(null,'',location.pathname+'#edit');}
+if(!db.menus.length)db.menus.push(blank());db.cur=Math.min(Math.max(db.cur,0),db.menus.length-1);
+for(const m of db.menus)if(m.main&&!m.pub)m.pub='';
+paint();show();await links();save();if(hello)say(hello);sync(true);
 })();
 </script>
 </body></html>

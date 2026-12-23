@@ -68,7 +68,7 @@ const cur=d=>d.menus[d.cur],onMenu=r=>cur(db()).courses.some(c=>c.items.some(i=>
 const COURSE={app:['Appetizers',/^(app|start|snack|to start)/i],main:['Mains',/^(main|entr)/i],side:['Sides',/side/i],dessert:['Dessert',/dessert|sweet/i],drink:['Drinks',/drink|cocktail|bar\b/i]};
 const kind=r=>DRINKS.includes(r.category)?'drink':r.category==='brunch'?'main':COURSE[r.category]?r.category:'main';
 const item=r=>({name:r.title,desc:r.blurb||'',pair:'',tags:''});
-let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
+let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
 function toggle(r){const d=db(),m=cur(d);
   if(onMenu(r)){m.courses.forEach(c=>c.items=c.items.filter(i=>norm(i.name)!==norm(r.title)));put(d);toast('Removed from your menu');return;}
   const [nm,re]=COURSE[kind(r)];let c=m.courses.find(c=>re.test(c.name)&&!/non-alc/i.test(c.name));
@@ -106,7 +106,7 @@ function usePlan(p){const m={title:p.name,subtitle:p.sub,date:'',note:'',theme:p
   p.dishes.forEach((d,i)=>{let k=ks[i];for(let j=i-1;!k&&j>=0;j--)k=ks[j];for(let j=i+1;!k&&j<ks.length;j++)k=ks[j];const nm=COURSE[k||'main'][0];
     let c=m.courses.find(c=>c.name===nm);if(!c){c={name:nm,items:[]};m.courses.push(c);}const r=byT.get(norm(d));c.items.push(r?item(r):{...blankItem(),name:d});});
   const d=db();if(d.menus.length===1&&!d.menus[0].title&&!d.menus[0].courses.some(c=>c.items.some(i=>i.name)))d.menus=[];
-  d.menus.push(m);d.cur=d.menus.length-1;put(d)?location.href='make.html':toast('This browser can’t save menus, so the plan couldn’t be opened.');}
+  d.menus.push(m);d.cur=d.menus.length-1;put(d)?location.href='make.html#edit':toast('This browser can’t save menus, so the plan couldn’t be opened.');}
 let grp=0;
 function plans(){const tabs=el('div',{className:'tabs'}),box=el('div');
   const fill=()=>box.replaceChildren(...P.plans.map((p,i)=>[p,i]).filter(x=>x[0].group===grp).map(([p,i])=>el('div',{className:'plan'},el('h2',{textContent:(p.icon==='✦'?'':p.icon+'\uFE0F ')+p.name}),el('span',{className:'meta',textContent:p.sub}),el('p',{textContent:p.dishes.join(' · ')}),

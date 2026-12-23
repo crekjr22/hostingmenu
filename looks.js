@@ -40,7 +40,9 @@ return {
  'xmas-snowman':{name:'Christmas: Snowman',c:['#16325c','#ffffff','#cfdef0','#ffffff','#9fd3ff'],art:[snowman,pines],snow:70},
  'xmas-cabin':{name:'Christmas: Winter cabin (photo)',c:['#0e1526','#fdf6e9','#dfdccf','#ffcf86','#ffb866'],snow:45,
   photo:'https://images.unsplash.com/photo-1515095182805-4367ad159fde',credit:'Ezra Jeffrey-Comeau',pos:'58% 92%',zoom:'165% auto',w:62},
- 'xmas-family':{name:'Christmas: Family cabin',own:1,c:['#190c06','#fff4e2','#e8d5bd','#ffcb80','#ffb05c'],snow:0,photo:'cabin',pos:'50% 50%',zoom:'cover',w:48,r:.5087,tall:1},
+ 'xmas-family':{name:'Christmas: Family cabin fireplace',own:1,c:['#190c06','#fff4e2','#e8d5bd','#ffcb80','#ffb05c'],snow:0,photo:'cabin',pos:'50% 50%',zoom:'cover',w:48,r:.5087,tall:1},
+ 'xmas-outside':{name:'Christmas: Family cabin at night',own:1,c:['#0a1020','#fdf5e6','#dcd8cc','#ffcf86','#ffb866'],snow:40,photo:'outside',pos:'50% 50%',zoom:'cover',w:48,r:.5743,ph:78},
+ 'xmas-painted':{name:'Christmas: Family cabin painting',own:1,c:['#101a33','#fff6e4','#e4dcc8','#ffd58c','#f6b45e'],snow:0,photo:'painted',pos:'50% 50%',zoom:'cover',w:48,r:.5743,ph:78},
  'xmas-northwoods':{name:'Christmas: Northwoods loon (photo)',c:['#17120a','#fbf4e4','#ddd3be','#f0cf8e','#e3b565'],snow:0,fine:1,frame:'#8d7340',
   photo:'https://images.unsplash.com/photo-1599227294320-6de91c96396d',credit:'Ray Hennessy',pos:'50% 60%',zoom:'cover',w:51},
  'xmas-lights':{name:'Christmas: String lights',c:['#1d1a2e','#fdf7ea','#d0cade','#ffd166','#7fe0b4'],art:[gifts,tree],snow:0,band:[string(0),string(1)],bandH:32},
@@ -48,3 +50,4 @@ return {
  'xmas-candycane':{name:'Christmas: Candy cane',c:['#8c1622','#ffffff','#ffdfe1','#ffffff','#ffd9a8'],art:[canes,mints],snow:0,band:['repeating-linear-gradient(135deg,#fff 0,#fff 12px,#e2343f 12px,#e2343f 24px)'],bandH:12},
  'xmas-santa':{name:'Christmas: Santa’s sleigh',c:['#1a1f4a','#fdf9ee','#ccd0ee','#f8edc6','#ff9c9c'],art:[roof,moon],snow:45}};
 })();
+var BASELOOKS={classic:['#f7f2e9','#2b2520','#6b6057','#2b2520','#87602a'],christmas:['#0f2a1f','#f6efe2','#d3c9b4','#d4af5f','#f0808a'],thanksgiving:['#3a2114','#f8ecd9','#dcc6a8','#eba95a','#eba95a'],football:['#17301c','#f5f3ea','#cbd3c4','#ffffff','#e9b872'],bbq:['#fff6e6','#33231a','#6d584a','#a82a1c','#a82a1c'],newyear:['#12131c','#f4f0e6','#c4c0b4','#e3c46f','#e3c46f'],valentine:['#3b101d','#fbeaec','#e2c0c6','#ffb3c0','#ffb3c0'],spring:['#f6f8ec','#2c3527','#5c6853','#3f6b3a','#a14568'],halloween:['#1a1320','#f5ecdf','#cbbfd0','#ff9a3c','#ff9a3c'],birthday:['#fff8f2','#2f2738','#655b70','#7a3fa0','#c03a63'],vikings:['#35176b','#ffffff','#d9cdef','#ffc62f','#ffc62f'],wild:['#0f3b2c','#f3ead6','#cfc8b2','#ffffff','#eab54d']};
