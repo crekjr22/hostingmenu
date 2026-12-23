@@ -1,184 +1,92 @@
 {
- "title": "Christmas Dinner",
- "subtitle": "Merry Christmas from our table to yours",
- "date": "2026-12-24",
+ "title": "Holiday Appetizer Party",
+ "subtitle": "small bites & bubbly",
+ "date": "",
  "note": "",
- "theme": "xmas-santa",
+ "theme": "christmas",
  "courses": [
   {
    "name": "Appetizers",
    "items": [
     {
-     "name": "Lil Smokies",
-     "desc": "Bite-size smoked sausages in a warm, sweet and tangy sauce",
+     "name": "Cranberry Brie Bites",
+     "desc": "Warm brie and cranberry in crisp pastry cups, toasted pecans, rosemary and honey",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Meat, Cheese & Smoked Salmon Platter",
-     "desc": "Alpine-style Monteau, 8-month gouda, Vault No. 5 cheddar, truffle pecorino and hand-rubbed Tuscan fontina, with Calabrese, pepper-coated and Italian dry salami, prosciutto, and smoked Norwegian salmon with honey mustard dill sauce",
+     "name": "Caprese Wreath",
+     "desc": "Cherry tomatoes, fresh mozzarella and basil with aged balsamic",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Crab Cakes",
-     "desc": "Golden and crisp outside, tender crab inside",
+     "name": "Bacon-Wrapped Dates",
+     "desc": "Stuffed with goat cheese, wrapped in bacon, a drizzle of honey",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Cowboy Caviar",
-     "desc": "Beans, corn, peppers and onion in a zesty dressing, with chips for scooping",
+     "name": "Whipped Feta with Hot Honey",
+     "desc": "Lemony whipped feta with chili honey, crackers and warm bread",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Queso Cheese Dip",
-     "desc": "No description needed",
+     "name": "Shrimp Cocktail",
+     "desc": "Chilled jumbo shrimp with zesty horseradish cocktail sauce",
      "pair": "",
      "tags": ""
     }
    ]
   },
   {
-   "name": "Mains",
+   "name": "Dessert",
    "items": [
     {
-     "name": "Scott's 12-Hour Smoked Brisket",
-     "desc": "Low and slow for half a day, with a dark, peppery bark and tender, juicy slices",
+     "name": "Chocolate-Dipped Strawberries",
+     "desc": "Dark chocolate with a white chocolate drizzle",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Spiral-Cut Honey Ham",
-     "desc": "Sweet honey glaze, caramelized at the edges",
+     "name": "Puppy Chow",
+     "desc": "Chocolate, peanut butter and powdered sugar — the Midwest classic",
+     "pair": "",
+     "tags": ""
+    },
+    {
+     "name": "Hot Cocoa Charcuterie Board",
+     "desc": "Build-your-own hot cocoa with every topping you can think of",
      "pair": "",
      "tags": ""
     }
    ]
   },
   {
-   "name": "Sides",
+   "name": "Drinks",
    "items": [
     {
-     "name": "Pear & Pomegranate Salad",
-     "desc": "Fresh pears, pomegranate and candied pecans with an apple-maple dressing",
-     "pair": "",
-     "tags": "N"
-    },
-    {
-     "name": "Erin's Cheesy Potatoes",
-     "desc": "Creamy, bubbly and loaded with cheese",
+     "name": "Cranberry Rosemary Spritz",
+     "desc": "Cranberry, lime and rosemary topped with Prosecco",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Brittany's Mac and Cheese",
-     "desc": "Rich, gooey comfort food",
+     "name": "French 75",
+     "desc": "Gin, lemon and Champagne",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "King's Hawaiian Rolls",
-     "desc": "Soft, pillowy and a little sweet, perfect for piling with brisket or ham",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Sweets",
-   "items": [
-    {
-     "name": "Cookie & Hot Chocolate Platter",
-     "desc": "Christmas cookies and all the cocoa fixings",
+     "name": "Espresso Martini",
+     "desc": "Vodka, fresh espresso and coffee liqueur, shaken frothy",
      "pair": "",
      "tags": ""
     },
-    {
-     "name": "Chris's Special Hot Cocoa",
-     "desc": "The house recipe, rich and chocolatey",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Mary Jeans Glorified Rice",
-     "desc": "Christmas Eve Staple",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Cocktails",
-   "items": [
-    {
-     "name": "Windsor & Ginger",
-     "desc": "Windsor Canadian and ginger ale with lime",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Vodka Diet",
-     "desc": "Vodka and Diet Coke with a squeeze of lime — light and easy",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Wine & Warm Drinks",
-   "items": [
-    {
-     "name": "Decoy Cabernet Sauvignon",
-     "desc": "Polished Sonoma Cabernet from the Duckhorn family",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Spiked Hot Cocoa",
-     "desc": "Chris's special cocoa with a shot of peppermint schnapps or Baileys, topped with whipped cream (contains alcohol)",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Irish Coffee",
-     "desc": "Hot coffee, Irish whiskey and brown sugar under a cap of cream",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Non-Alcoholic",
-   "items": [
     {
      "name": "Ginger Ale",
      "desc": "Gently spicy ginger fizz with a squeeze of lime",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Milk",
-     "desc": "Cold, creamy and dangerously good with dessert",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Fresh Coffee",
-     "desc": "Fresh-brewed coffee with cream and sugar on the side",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Shirley Temple",
-     "desc": "Lemon-lime soda with grenadine and a cherry on top",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Diet Coke",
-     "desc": "Crisp, bubbly and zero sugar",
      "pair": "",
      "tags": ""
     }
