@@ -22,6 +22,11 @@ a{color:var(--gold)}
 #nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font:600 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;color:inherit}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav{background:var(--bg);border-color:var(--line);color:var(--mute)}#nav a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
+/* which menu you are in */
+#ctx{position:sticky;top:61px;z-index:2}#ctx>div{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;padding:9px 18px;min-height:58px}
+#ctx .t{flex:1;min-width:0}#ctx small{display:block;font-size:13px;line-height:1.3;font-weight:400}#ctx b{display:block;font:600 22px/1.15 'Cormorant Garamond',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctx a,#ctx button{color:inherit;background:none;border:1px solid;border-radius:9px;font-size:15px;font-weight:600;min-height:42px;padding:8px 12px;display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+#ctx select{width:100%;font:600 17px Inter,system-ui,sans-serif;color:inherit;background:transparent;border:0;padding:0;min-height:30px;border-radius:4px}#ctx option{color:#222;background:#fff}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 6px;padding:4px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;white-space:nowrap}
@@ -42,11 +47,13 @@ ol{padding-left:24px;margin:0}li{padding:5px 0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 18px;font-size:15px;width:max-content;max-width:calc(100vw - 32px)}
 #toast:empty{display:none}#toast a{color:inherit;font-weight:600;margin-left:8px;white-space:nowrap}
 article.bk{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;break-inside:avoid}.bk ul{padding-left:20px;margin:8px 0}
-@media print{nav,select,label[for=bk],.acts,.tabs,#toast,button{display:none!important}body{background:#fff;color:#000}}
+@media print{#ctx,nav,select,label[for=bk],.acts,.tabs,#toast,button{display:none!important}body{background:#fff;color:#000}}
 </style></head><body>
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
+<div id="ctx" hidden><div><div class="t"><small id="ctxk"></small><select id="ctxs" aria-label="Which menu"></select></div><a href="make.html#edit">Open menu</a></div></div>
 <main><div id="app"><p class="meta" style="margin-top:20px">Loading the recipes…</p></div></main>
 <div id="toast" role="status"></div>
+<script src="looks.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id),app=$('app');
@@ -68,13 +75,19 @@ const cur=d=>d.menus[d.cur],onMenu=r=>cur(db()).courses.some(c=>c.items.some(i=>
 const COURSE={app:['Appetizers',/^(app|start|snack|to start)/i],main:['Mains',/^(main|entr)/i],side:['Sides',/side/i],dessert:['Dessert',/dessert|sweet/i],drink:['Drinks',/drink|cocktail|bar\b/i]};
 const kind=r=>DRINKS.includes(r.category)?'drink':r.category==='brunch'?'main':COURSE[r.category]?r.category:'main';
 const item=r=>({name:r.title,desc:r.blurb||'',pair:'',tags:''});
+/* the bar that says which of your menus you are adding to */
+const nameOf=m=>(m.title||'').trim()||'New menu',real=m=>(m.title||'').trim()||m.courses.some(c=>c.items.some(i=>i.name));
+function bar(kind){const d=db(),m=cur(d),x=$('ctx'),c=barColors(m.theme),opts=d.menus.map((m,i)=>[m,i]).filter(o=>real(o[0])||o[1]===d.cur);
+  x.hidden=!d.menus.some(real);x.style.background=c[0];x.style.color=c[1];$('ctxk').style.color=c[2];$('ctxk').textContent=kind==='s'?'Shopping for':'Adding dishes to';
+  $('ctxs').replaceChildren(...opts.map(([m,i])=>el('option',{value:i,textContent:nameOf(m)+(m.main?' (main page)':'')})),el('option',{value:'new',textContent:'+ Start a new menu'}));$('ctxs').value=d.cur;}
+$('ctxs').onchange=()=>{const d=db(),v=$('ctxs').value;if(v==='new'){d.menus.push(blank());d.cur=d.menus.length-1;}else d.cur=+v;put(d);route(true);};
 let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
 function toggle(r){const d=db(),m=cur(d);
-  if(onMenu(r)){m.courses.forEach(c=>c.items=c.items.filter(i=>norm(i.name)!==norm(r.title)));put(d);toast('Removed from your menu');return;}
+  if(onMenu(r)){m.courses.forEach(c=>c.items=c.items.filter(i=>norm(i.name)!==norm(r.title)));put(d);toast('Removed from '+nameOf(m));return;}
   const [nm,re]=COURSE[kind(r)];let c=m.courses.find(c=>re.test(c.name)&&!/non-alc/i.test(c.name));
   if(!c){c={name:nm,items:[]};m.courses.push(c);}
   c.items=c.items.filter(i=>i.name||i.desc);c.items.push(item(r));
-  toast(put(d)?'Added to '+c.name:'Added, but this browser can’t save it',true);}
+  toast(put(d)?'Added to '+nameOf(m)+', under '+c.name:'Added, but this browser can’t save it',true);}
 function addBtn(r,big){const b=el('button',{type:'button'});const paint=()=>{const on=onMenu(r);b.textContent=big?(on?'✓ On my menu':'+ Add to my menu'):(on?'✓ Added':'+ Add');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove ':'Add ')+r.title);};
   b.onclick=()=>{toggle(r);paint();};paint();return b;}
 const checks=lines=>lines.map(t=>t.startsWith('## ')?el('h4',{textContent:t.slice(3)}):el('label',{className:'ck'},el('input',{type:'checkbox'}),el('span',{textContent:t})));
@@ -135,7 +148,7 @@ function route(keep){const h=decodeURIComponent(location.hash.slice(1));let v,n=
   if(h==='book'||h.startsWith('book/')){v=book(h.slice(5));t='Recipe book';}else if(h==='plans'){v=plans();n='p';t='Meal plans';}else if(h==='shop'){v=shop();n='s';t='Shopping list';}
   else if(h.startsWith('plan/')&&P.plans[+h.slice(5)]){const p=P.plans[+h.slice(5)];v=plan(p);n='p';t=p.name;}
   else if(h.startsWith('r/')&&byId.has(h.slice(2))){const r=byId.get(h.slice(2));v=recipe(r);t=r.title;}else v=list();
-  document.title=t;document.querySelectorAll('#nav [data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  bar(n);document.title=t;document.querySelectorAll('#nav [data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   app.replaceChildren(...v);const on=app.querySelector('.tabs [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;if(!keep)scrollTo(0,0);}
 window.addEventListener('hashchange',()=>route());window.addEventListener('pageshow',e=>{if(e.persisted)route(true);});
 route();

@@ -33,6 +33,11 @@ button:disabled{opacity:.5}
 #nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font:600 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;color:inherit}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav{background:var(--bg);border-color:var(--line);color:var(--mute)}#nav a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
+/* which menu you are in */
+#ctx{position:sticky;top:61px;z-index:2}#ctx>div{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;padding:9px 18px;min-height:58px}
+#ctx .t{flex:1;min-width:0}#ctx small{display:block;font-size:13px;line-height:1.3;font-weight:400}#ctx b{display:block;font:600 22px/1.15 'Cormorant Garamond',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctx a,#ctx button{color:inherit;background:none;border:1px solid;border-radius:9px;font-size:15px;font-weight:600;min-height:42px;padding:8px 12px;display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+#ctx select{width:100%;font:600 17px Inter,system-ui,sans-serif;color:inherit;background:transparent;border:0;padding:0;min-height:30px;border-radius:4px}#ctx option{color:#222;background:#fff}
 /* switches */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:14px 0 18px}
 .seg button{border:0;background:none;min-height:42px;padding:6px 4px;font-size:15px;color:var(--mute);border-radius:9px}
@@ -44,11 +49,11 @@ button:disabled{opacity:.5}
 .mcard{width:100%;justify-content:flex-start;text-align:left;gap:14px;padding:12px;margin:0 0 10px;border-radius:14px}
 .mcard i{flex:none;width:58px;height:58px;border-radius:10px;background-size:cover;background-position:50% 50%;display:grid;place-items:center;font:600 25px 'Cormorant Garamond',Georgia,serif}
 .mcard span{min-width:0;flex:1;overflow-wrap:anywhere}.mcard small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.mrow{display:flex;gap:4px;align-items:center;margin:0 0 10px}.mrow .mcard{margin:0;flex:1;min-width:0}.mrow .del{flex:none;padding:8px}
 .note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;color:var(--mute);font-size:15px}
 /* editor */
-#back{margin:-8px 0 0 -4px}#title{font:600 27px/1.2 'Cormorant Garamond',Georgia,serif}
-#state{font-size:14px;color:var(--mute)}
+#title{font:600 27px/1.2 'Cormorant Garamond',Georgia,serif}
 .sec{margin:0 0 26px}.sec>.row{border-bottom:2px solid var(--gold)}
 .sec>.row input{background:none;border:0;font-weight:600;font-size:17px;padding:8px 0;color:var(--gold)}
 .dish{border-bottom:1px solid var(--line);padding:4px 0}
@@ -60,15 +65,18 @@ button:disabled{opacity:.5}
 .tags [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .looks button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;border-radius:12px;font-size:13px;line-height:1.25;font-weight:400}
+.looks i svg{height:64px;width:auto}.mcard i svg{height:46px;width:auto}
 .looks i{display:grid;place-items:center;height:70px;background-size:cover;background-position:50% 50%;font:600 27px 'Cormorant Garamond',Georgia,serif}.looks span{display:block;padding:7px 5px 9px}
 .looks [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);font-weight:600}
 .danger{border-top:1px solid var(--line);margin-top:30px;padding-top:12px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
 .bar .row{max-width:564px;margin:0 auto}.bar .row>*{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}
+#state:not(:empty):before{content:' · '}
 #say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
 #say:empty{display:none}#say button{display:inline;background:none;border:0;color:inherit;text-decoration:underline;padding:0 0 0 10px;min-height:0}#say input{margin-top:8px}
 </style></head><body>
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
+<div id="ctx" hidden><div><button type="button" id="back" aria-label="Back to all menus">‹ Menus</button><div class="t"><small><span id="ctxk"></span><span id="state" role="status"></span></small><b id="ctxn"></b></div></div></div>
 <main>
 <section id="welcome" hidden>
 <h1>Host a dinner</h1><p>Make a menu, share it with your guests, and put it on your TV.</p>
@@ -90,8 +98,7 @@ button:disabled{opacity:.5}
 </section>
 
 <section id="edit" hidden>
-<div class="row" style="justify-content:space-between"><button type="button" class="text" id="back">‹ All menus</button><span id="state" role="status"></span></div>
-<input id="title" maxlength="120" placeholder="Name your menu" aria-label="Menu name">
+<label for="title" style="margin-top:0">Menu name</label><input id="title" maxlength="120" placeholder="Taco night">
 <div class="seg" id="tabs"><button type="button" data-t="">Dishes</button><button type="button" data-t="look">Look</button><button type="button" data-t="guests">Guests</button></div>
 <div id="t-">
 <div class="row" style="justify-content:flex-end;margin:-12px 0 2px"><button type="button" class="text del" id="clear">Clear menu</button></div>
@@ -161,9 +168,10 @@ async function call(method,path,body){const c=new AbortController(),t=setTimeout
     return {s:r.status,b:await r.json()};}catch(e){return {s:0,b:{error:'Can’t reach the Pi right now. Your menu is still safe on this device.'}};}finally{clearTimeout(t);}}
 
 function setAuth(a){auth=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
+const colors=k=>XMAS[k]?XMAS[k].c:BASELOOKS[k]||BASELOOKS.classic;
 /* the owner's main page: published is what was last put up or loaded */
 const pending=m=>!!m.main&&!!m.pub&&print(m)!==m.pub;
-function paint(t){const m=M();$('publish').hidden=!(auth&&auth.owner&&m.main);$('publish').disabled=!pending(m);
+function paint(t){const m=M(),c=barColors(m.theme),x=$('ctx');x.style.background=c[0];x.style.color=c[1];$('ctxk').textContent=m.main?'Main page':'Editing';$('ctxk').parentNode.style.color=c[2];$('ctxn').textContent=m.title.trim()||'New menu';$('publish').hidden=!(auth&&auth.owner&&m.main);$('publish').disabled=!pending(m);
   $('state').textContent=t||(m.main?(pending(m)?'Not published yet':'Published'):auth?(unsaved(m)?'Saving…':m.rev?'✓ Saved':''):'On this device only');
   if(auth&&auth.owner)for(const k in XMAS)if(XMAS[k].own)LOOKS[k]=XMAS[k].name;}
 let ft=0;async function favs(){const m=M(),id=m.main?'main':m.rev?m.sid:'',n=++ft;$('favs').hidden=true;if(!auth||!API||!id)return;
@@ -201,7 +209,7 @@ async function sync(pull){
 /* --- which screen --- */
 const go=h=>{if(location.hash.slice(1)===h)show();else location.hash=h;};
 function show(){const h=location.hash.slice(1),ed=h.startsWith('edit'),need=API&&!auth&&!skipped&&!ed;
-  $('welcome').hidden=!need;$('list').hidden=need||ed;$('edit').hidden=!ed;$('bar').hidden=!ed;
+  $('welcome').hidden=!need;$('list').hidden=need||ed;$('edit').hidden=!ed;$('ctx').hidden=!ed;$('bar').hidden=!ed;
   if(need)mode(isNew);else if(ed)draw(h.slice(5));else list();}
 window.addEventListener('hashchange',()=>{say();show();scrollTo(0,0);});
 /* --- sign in --- */
@@ -219,17 +227,18 @@ $('warnin').onclick=()=>{skipped=false;try{sessionStorage.removeItem('menu-skip'
 $('bye').onclick=async()=>{await sync(false);if(db.menus.some(unsaved)&&!confirm('Some changes haven’t been saved yet. Sign out anyway and lose them?'))return;
   await call('POST','/logout',{});db={cur:0,menus:[blank()],gone:[]};save();skipped=false;try{sessionStorage.removeItem('menu-skip');}catch(e){}isNew=false;setAuth(null);show();say('Signed out. Your menus are safe in your account.');};
 /* --- list of menus --- */
-const colors=k=>XMAS[k]?XMAS[k].c:BASELOOKS[k]||BASELOOKS.classic;
-function swatch(k){const c=colors(k),x=XMAS[k],i=el('i',{textContent:x&&x.photo?'':'Aa'});i.style.backgroundColor=c[0];i.style.color=c[3];
+function swatch(k){const c=colors(k),x=XMAS[k],i=el('i',{textContent:x?'':LOOKICON[k]||LOOKICON.classic});if(x&&x.art)i.innerHTML=x.art[/candycane|lights|santa/.test(k)?1:0];i.style.backgroundColor=c[0];i.style.color=c[3];
   if(x&&x.photo)i.style.backgroundImage='url('+(x.own?x.photo+'-phone.jpg':x.photo+'?auto=format&fit=crop&w=240&h=160&q=60')+')';return i;}
 const count=m=>m.courses.reduce((n,c)=>n+c.items.filter(i=>i.name.trim()).length,0);
 function card(m,t,sub,fn){const b=el('button',{type:'button',className:'mcard',onclick:fn},swatch(m?m.theme:'christmas'),el('span',{},t,el('small',{textContent:sub})));return b;}
+function remove(m){if(!confirm('Delete “'+(m.title.trim()||'this menu')+'”?'+(auth?' It will be gone on all your devices, and its link will stop working.':'')))return false;
+  const here=M();if(m.rev)db.gone.push(m.sid);db.menus=db.menus.filter(x=>x!==m);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.menus.indexOf(here));save();push();return true;}
 function list(){const mine=db.menus.filter(m=>!m.main&&filled(m)),own=auth&&auth.owner,mm=db.menus.find(m=>m.main);
   $('hi').textContent=own||mine.length?'Your menus':'Make a menu';$('lead').textContent=own||mine.length?'':'Start fresh, or pick a meal plan and change anything you like.';$('lead').hidden=!!(own||mine.length);
   $('warn').hidden=!API||!!auth;$('foot').hidden=!auth;if(auth)$('as').textContent='Signed in as '+auth.name;
   $('cards').replaceChildren(...(own?[card(mm,'Main page',(mm&&mm.title?mm.title+' · ':'')+(mm&&pending(mm)?'changes not published yet':'what everyone sees at your link'),openMain)]:[]),
-    ...mine.map(m=>card(m,m.title.trim()||'Untitled menu',count(m)+(count(m)===1?' dish':' dishes'),()=>{db.cur=db.menus.indexOf(m);save();go('edit');})));}
-$('new').onclick=()=>{let i=db.menus.findIndex(m=>!m.main&&!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');$('title').focus();};
+    ...mine.map(m=>card(m,m.title.trim()||'Untitled menu',count(m)+(count(m)===1?' dish':' dishes'),()=>{db.cur=db.menus.indexOf(m);save();go('edit');})).map((b,i)=>el('div',{className:'mrow'},b,el('button',{type:'button',className:'text del',textContent:'Delete',ariaLabel:'Delete '+(mine[i].title.trim()||'untitled menu'),onclick(){if(remove(mine[i])){list();say('Menu deleted.');}}}))));}
+$('new').onclick=()=>{let i=db.menus.findIndex(m=>!m.main&&!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');say('New menu started. Give it a name.');setTimeout(()=>$('title').focus(),50);};
 async function openMain(){say('Opening…');const r=await call('GET','/main');if(r.s!==200)return say(r.b.error);const m=full({...r.b.menu,main:1});let i=db.menus.findIndex(x=>x.main);
   if(i<0){db.menus.push({...m});i=db.menus.length-1;db.menus[i].pub=print(m);}
   else if(print(db.menus[i])===print(m)||db.menus[i].pub===print(db.menus[i])||!confirm('You have changes here that were never published. Keep working on them?')){Object.assign(db.menus[i],m);db.menus[i].pub=print(m);}
@@ -269,8 +278,7 @@ for(const id of ['pc','qc','torec'])$(id).onclick=()=>{clearTimeout(timer);save(
 $('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();const q=$('courses').lastChild;q.querySelector('input').focus();};
 $('clear').onclick=()=>{const m=M(),was={title:m.title,subtitle:m.subtitle,date:m.date,note:m.note,courses:m.courses},b=blank();if(!count(m)&&!m.title)return say('This menu is already empty.');
   Object.assign(m,{title:'',subtitle:'',date:'',note:'',courses:b.courses});redo();scrollTo(0,0);undo('Menu cleared. '+(m.main?'Guests still see the old one until you publish.':'Your look and guest list are still here.'),()=>Object.assign(m,was));};
-$('del').onclick=()=>{const m=M();if(m.main)return say('The main page can’t be deleted. Use Clear menu to start over.');if(!confirm('Delete “'+(m.title||'this menu')+'”?'+(auth?' It will be gone on all your devices.':'')))return;
-  if(m.rev)db.gone.push(m.sid);db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=0;save();push();go('');say('Menu deleted.');};
+$('del').onclick=()=>{const m=M();if(m.main)return say('The main page can’t be deleted. Use Clear menu to start over.');if(remove(m)){go('');say('Menu deleted.');}};
 $('share').onclick=async()=>{const m=M();if(!count(m))return say('Add at least one dish first.');
   const live=auth&&m.rev,url=m.main?new URL('./',location.href).href:new URL('./'+(live?'?m='+m.sid:'')+'#m='+code,location.href).href,tip=m.main||live?'This link always shows the latest version.':'Sign in to get a link that updates itself.';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:m.title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
