@@ -1,40 +1,22 @@
 {
- "title": "Christmas Dinner",
- "subtitle": "Merry Christmas from our table to yours",
- "date": "2026-12-25",
+ "title": "Christmas Eve Dinner",
+ "subtitle": "an evening with family & friends",
+ "date": "2026-12-24",
  "note": "",
- "theme": "xmas-family",
+ "theme": "xmas-outside",
  "courses": [
   {
    "name": "Appetizers",
    "items": [
     {
-     "name": "Lil Smokies",
-     "desc": "Bite-size smoked sausages in a warm, sweet and tangy sauce",
-     "pair": "",
-     "tags": ""
+     "name": "Cranberry Brie Bites",
+     "desc": "Warm brie and cranberry in crisp pastry cups, toasted pecans, rosemary and honey",
+     "pair": "Chianti Classico",
+     "tags": "N"
     },
     {
-     "name": "Meat, Cheese & Smoked Salmon Platter",
-     "desc": "Alpine-style Monteau, 8-month gouda, Vault No. 5 cheddar, truffle pecorino and hand-rubbed Tuscan fontina, with Calabrese, pepper-coated and Italian dry salami, prosciutto, and smoked Norwegian salmon with honey mustard dill sauce",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Crab Cakes",
-     "desc": "Golden and crisp outside, tender crab inside",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Cowboy Caviar",
-     "desc": "Beans, corn, peppers and onion in a zesty dressing, with chips for scooping",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Queso Cheese Dip",
-     "desc": "No description needed",
+     "name": "Caprese Wreath",
+     "desc": "Cherry tomatoes, fresh mozzarella and basil with aged balsamic",
      "pair": "",
      "tags": ""
     }
@@ -44,171 +26,42 @@
    "name": "Mains",
    "items": [
     {
-     "name": "Scott's 12-Hour Smoked Brisket",
-     "desc": "Low and slow for half a day, with a dark, peppery bark and tender, juicy slices",
-     "pair": "",
+     "name": "Red Wine Braised Short Ribs",
+     "desc": "Slow-braised for three hours, over buttery mashed potatoes with a red wine reduction",
+     "pair": "Super Tuscan",
      "tags": ""
     },
     {
-     "name": "Spiral-Cut Honey Ham",
-     "desc": "Sweet honey glaze, caramelized at the edges",
+     "name": "Warm Butter Croissants",
+     "desc": "Warm and flaky, with whipped honey butter",
      "pair": "",
      "tags": ""
     }
    ]
   },
   {
-   "name": "Sides",
+   "name": "Dessert",
    "items": [
     {
-     "name": "Pear & Pomegranate Salad",
-     "desc": "Fresh pears, pomegranate and candied pecans with an apple-maple dressing",
-     "pair": "",
-     "tags": "N"
-    },
-    {
-     "name": "Erin's Cheesy Potatoes",
-     "desc": "Creamy, bubbly and loaded with cheese",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Brittany's Mac and Cheese",
-     "desc": "Rich, gooey comfort food",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "King's Hawaiian Rolls",
-     "desc": "Soft, pillowy and a little sweet, perfect for piling with brisket or ham",
+     "name": "Apple Crisp",
+     "desc": "Warm cinnamon apples under a brown sugar oat crumble, with vanilla ice cream",
      "pair": "",
      "tags": ""
     }
    ]
   },
   {
-   "name": "Sweets",
+   "name": "Wine",
    "items": [
     {
-     "name": "Cookie & Hot Chocolate Platter",
-     "desc": "Christmas cookies and all the cocoa fixings",
+     "name": "Super Tuscan",
+     "desc": "A bold Tuscan blend of Cabernet and Sangiovese, made for the short ribs",
      "pair": "",
      "tags": ""
     },
     {
-     "name": "Chris's Special Hot Cocoa",
-     "desc": "The house recipe, rich and chocolatey",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Cocktails",
-   "items": [
-    {
-     "name": "Cranberry Rosemary Spritz",
-     "desc": "Cranberry, lime and rosemary topped with Prosecco",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Windsor & Ginger",
-     "desc": "Windsor Canadian and ginger ale with lime",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Vodka Diet",
-     "desc": "Vodka and Diet Coke with a squeeze of lime — light and easy",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Christmas Mule",
-     "desc": "Vodka, cranberry, lime and ginger beer over ice",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Maple Old Fashioned",
-     "desc": "Windsor, maple syrup, bitters and an orange peel",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "White Christmas Martini",
-     "desc": "Vodka, white chocolate liqueur and cream with a crushed candy cane rim",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Poinsettia",
-     "desc": "Bubbly with cranberry juice and a splash of orange liqueur",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Wine & Warm Drinks",
-   "items": [
-    {
-     "name": "Decoy Cabernet Sauvignon",
-     "desc": "Polished Sonoma Cabernet from the Duckhorn family",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Spiked Hot Cocoa",
-     "desc": "Chris's special cocoa with a shot of peppermint schnapps or Baileys, topped with whipped cream (contains alcohol)",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Mulled Wine",
-     "desc": "Warm spiced red wine with orange and cinnamon",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Irish Coffee",
-     "desc": "Hot coffee, Irish whiskey and brown sugar under a cap of cream",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
-   "name": "Non-Alcoholic",
-   "items": [
-    {
-     "name": "Ginger Ale",
-     "desc": "Gently spicy ginger fizz with a squeeze of lime",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Milk",
-     "desc": "Cold, creamy and dangerously good with dessert",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Fresh Coffee",
-     "desc": "Fresh-brewed coffee with cream and sugar on the side",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Shirley Temple",
-     "desc": "Lemon-lime soda with grenadine and a cherry on top",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Diet Coke",
-     "desc": "Crisp, bubbly and zero sugar",
+     "name": "Chianti Classico",
+     "desc": "Bright cherry and herbs, lovely with the appetizers",
      "pair": "",
      "tags": ""
     }
