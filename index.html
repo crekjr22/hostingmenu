@@ -125,7 +125,7 @@ function render(){
   document.title=m.title||'Dinner menu';
   var fb=document.getElementById('fs');fb.style.background=L[0];fb.style.color=fb.style.borderColor=L[3];
   var nv=document.getElementById('nav');nv.style.background=L[0];nv.style.color=L[2];nv.style.borderColor=L[4];nv.querySelector('[aria-current]').style.color=L[3];
-  if(shared){var mk=nv.querySelector('[data-n=c]');mk.href='make.html#m='+shared;mk.lastChild.textContent='Edit a copy';nv.querySelector('[data-n=m]').href='#m='+shared;}
+  if(shared){var mk=nv.querySelector('[data-n=c]');var pv=/[?&]preview\b/.test(location.search);mk.href=pv?'make.html#edit':'make.html#m='+shared;mk.lastChild.textContent=pv?'Back to edit':'Edit a copy';nv.querySelector('[data-n=m]').href='#m='+shared;}
   app.innerHTML='';
   var bd=document.getElementById('band'),bs=X.band||[];bd.innerHTML='';bd.style.height=(X.bandH||0)+'px';
   for(i=0;i<bs.length;i++){var bi=el('i',bs.length>1?'b2':'');bi.style.background=bs[i];bd.appendChild(bi);}
@@ -239,10 +239,18 @@ function openSaved(){
     last=x.responseText;menu=m;shared='j'+btoa(unescape(encodeURIComponent(JSON.stringify(m)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');render();};
   x.onerror=x.ontimeout=nope;x.send();
   function nope(){if(!menu)app.innerHTML='<p class="msg">Couldn\u2019t load this menu. Trying again shortly.</p>';}}
+/* The menu in use comes straight from the Pi. menu.json is the backup copy for when the Pi can't be reached. */
 function load(){
-  if(shared)return;
+  if(shared)return;if(!window.MENU_API)return backup();
+  var x=new XMLHttpRequest(),done=false;x.open('GET',window.MENU_API+'/now');x.timeout=6000;
+  x.onload=function(){if(done||shared)return;if(x.status!==200)return miss();done=true;if(x.responseText===last)return;
+    try{var m=clean(JSON.parse(x.responseText).menu);}catch(e){done=false;return miss();}last=x.responseText;live=true;menu=m;render();hearts();};
+  x.onerror=x.ontimeout=miss;x.send();
+  function miss(){if(done)return;done=true;if(!live)backup();}}
+var live=false;
+function backup(){
   var x=new XMLHttpRequest();x.open('GET','menu.json?t='+new Date().getTime());
-  x.onload=function(){if(shared)return;if(x.status!==200)return fail();if(x.responseText===last)return;
+  x.onload=function(){if(shared)return;if(live)return;if(x.status!==200)return fail();if(x.responseText===last)return;
     try{menu=JSON.parse(x.responseText);}catch(e){return fail();}last=x.responseText;render();};
   x.onerror=fail;x.send();}
 function fail(){if(!menu)app.innerHTML='<p class="msg">Couldn\u2019t load the menu. Trying again shortly.</p>';}
@@ -251,7 +259,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){if(menu&&isTv())render();});
 window.addEventListener('hashchange',function(){location.reload();});
 var hm=/^#m=([jz][\w-]+)/.exec(location.hash);
-if(hm)openShared(hm[1]);if(saved&&window.MENU_API){openSaved();setInterval(openSaved,60000);}else if(hm){}else if(/^#m=/.test(location.hash))openShared('j');else{load();setInterval(load,60000);}
+if(hm)openShared(hm[1]);if(saved&&window.MENU_API){openSaved();setInterval(openSaved,60000);}else if(hm){}else if(/^#m=/.test(location.hash))openShared('j');else{load();setInterval(function(){if(!document.hidden)load();},20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});}
 hearts();setInterval(function(){hearts();},60000);
 })();
 </script>

@@ -159,7 +159,7 @@ let skipped=false;try{skipped=sessionStorage.getItem('menu-skip')==='1';}catch(e
 let st;const say=(...x)=>{clearTimeout(st);$('say').replaceChildren(...x);if(x.length&&!$('say').querySelector('input'))st=setTimeout(()=>$('say').replaceChildren(),6500);};
 let timer,code='',job=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){if(canSave){canSave=false;say('This browser isn’t keeping saved menus. Sign in, or share the link to yourself.');}}}
-async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./#m='+c;}
+async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./?preview#m='+c;}
 function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();push();paint();}
 const print=m=>{let h=5381,t=JSON.stringify(full(m));for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length;};
 const filled=m=>!!m.title.trim()||(m.guests||[]).length>0||m.courses.some(c=>c.items.some(i=>i.name.trim()));
@@ -252,11 +252,11 @@ const toList=t=>{go('');show();scrollTo(0,0);setTimeout(()=>say(t),60);};
 async function useMenu(m,b){if(!count(m))return say('Add at least one dish first.');const t=m.title.trim()||'This menu';b.disabled=true;say('Switching…');
   if(!await flush(m)){b.disabled=false;return auth&&say('That menu hasn’t finished saving. Try again in a minute.');}
   const r=await call('POST','/use',{id:m.sid});b.disabled=false;if(r.s!==200)return say(r.b.error);
-  const old=db.menus.find(used);db.menus=[m,...db.menus.filter(x=>x!==m&&x!==old),...(old&&old!==m?[old]:[])];db.cur=0;save();setUse(r.b.use);toList('“'+t+'” is in use. Your link and TV will switch in a few minutes.');}
+  const old=db.menus.find(used);db.menus=[m,...db.menus.filter(x=>x!==m&&x!==old),...(old&&old!==m?[old]:[])];db.cur=0;save();setUse(r.b.use);toList('“'+t+'” is in use. Your link and TV will switch in a few seconds.');}
 $('savebtn').onclick=async()=>{const m=M(),b=$('savebtn');if(!filled(m))return say('Give it a name or add a dish first.');const t='“'+(m.title.trim()||'Untitled menu')+'” ';clearTimeout(timer);save();
   if(!auth||!API)return toList(t+'is saved on this device. Sign in to have it everywhere.');
   b.disabled=true;b.textContent='Saving…';const ok=await flush(m);b.disabled=false;b.textContent='Save';
-  if(ok)toList(t+'is saved.'+(used(m)&&count(m)?' Guests will see it in a few minutes.':''));else if(auth)say('Can’t reach the Pi right now. It’s safe on this device and will save by itself.');};
+  if(ok)toList(t+'is saved.'+(used(m)&&count(m)?' Guests will see it in a few seconds.':''));else if(auth)say('Can’t reach the Pi right now. It’s safe on this device and will save by itself.');};
 $('new').onclick=()=>{let i=db.menus.findIndex(m=>!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');say('New menu started. Give it a name.');setTimeout(()=>$('title').focus(),50);};
 /* --- editor --- */
 function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props['label']||props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
