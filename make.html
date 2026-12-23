@@ -60,10 +60,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-w
 <p style="margin-top:26px"><button class="del" id="del" type="button">Delete this menu</button></p>
 </main>
 <div class="bar"><div id="say" role="status"></div><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><a class="btn" id="tv" target="_blank" rel="noopener" href="./?tv">TV view</a><button class="main" id="share" type="button">Share link</button></div></div>
+<script src="looks.js"></script>
 <script>
 (async()=>{
 const TAGS={V:'Vegetarian',VG:'Vegan',GF:'Gluten-free',DF:'Dairy-free',N:'Contains nuts',S:'Spicy'};
 const LOOKS={classic:'Classic',christmas:'Christmas',thanksgiving:'Thanksgiving',football:'Game day',bbq:'Summer BBQ',newyear:'New Year’s',valentine:'Date night',spring:'Spring brunch',halloween:'Halloween',birthday:'Birthday',vikings:'Purple & gold',wild:'Forest green'};
+for(const k in XMAS)if(!XMAS[k].own)LOOKS[k]=XMAS[k].name;
 const KEY='menu-maker-v1',$=id=>document.getElementById(id);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
 const dish=()=>({name:'',desc:'',pair:'',tags:''});
