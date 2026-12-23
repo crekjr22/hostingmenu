@@ -21,7 +21,14 @@ button,.btn{font:inherit;font-weight:600;font-size:15px;color:var(--ink);backgro
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:center}
 .row>select,.row>input{flex:1;min-width:0}
-.links{display:flex;flex-wrap:wrap;gap:8px}.links .btn{flex:1 1 auto}
+#nav{position:sticky;top:0;z-index:3;border-bottom:1px solid;padding:env(safe-area-inset-top) 6px 0}
+#nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;margin:0 auto}
+#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font:600 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;color:inherit}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{background:var(--bg);border-color:var(--line);color:var(--mute)}#nav a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
+input,select{min-height:48px;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-webkit-date-and-time-value{text-align:left}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sq{width:44px;padding:0;flex:none}
 .course{border-top:2px solid var(--gold);margin-top:28px;padding-top:14px}
 .course>.row input{font-weight:600}
@@ -32,21 +39,21 @@ button,.btn{font:inherit;font-weight:600;font-size:15px;color:var(--ink);backgro
 .add{width:100%;margin-top:12px;border-style:dashed;color:var(--gold)}
 .del{color:var(--red)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
-.bar .row{max-width:604px;margin:0 auto}.bar .row>*{flex:1;padding-left:8px;padding-right:8px}
+.bar .row{max-width:604px;margin:0 auto}.bar .row>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 #say{max-width:604px;margin:0 auto;font-size:14px;color:var(--ink)}#say:not(:empty){padding-bottom:8px}
 #say input{margin-top:6px}
 </style></head><body>
+<nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
 <main>
 <h1>Make a menu</h1>
 <p>Fill it in, then share the link. It opens on phones and fills the screen on a TV. Your menus are kept in this browser.</p>
-<div class="links"><a class="btn" href="recipes.html">📖 Recipes</a><a class="btn" href="recipes.html#plans">🍽 Meal plans</a><a class="btn" href="recipes.html#shop">🛒 Shopping list</a></div>
 <label for="pick">My menus</label>
 <div class="row"><select id="pick"></select><button id="new" type="button">New</button></div>
 <label for="title">Title</label><input id="title" maxlength="120" placeholder="Taco night">
 <label for="subtitle">Subtitle (optional)</label><input id="subtitle" maxlength="200" placeholder="Come hungry">
-<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0"><label for="date">Date (optional)</label><input id="date" type="date"></div>
-<div style="flex:1;min-width:0"><label for="theme">Look</label><select id="theme"></select></div></div>
+<div class="two"><div><label for="date">Date (optional)</label><input id="date" type="date"></div>
+<div><label for="theme">Look</label><select id="theme"></select></div></div>
 <div id="courses"></div>
 <button class="add" id="addc" type="button">+ Add a section</button>
 <label for="note">Closing note (optional)</label><textarea id="note" rows="2" maxlength="400" placeholder="Thanks for joining us."></textarea>

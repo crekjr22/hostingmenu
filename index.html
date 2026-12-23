@@ -11,7 +11,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#f7f2e9;color:#2b2520;font-family:Inter,system-ui,sans-serif}
 h1,.sub,.iname,.note,.pair{font-family:'Cormorant Garamond',Georgia,serif}
-main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:52px 34px 60px;text-align:center}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:38px 34px 60px;text-align:center}
 .date{font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 h1{font-size:44px;font-weight:600;margin:10px 0 2px;line-height:1.05}
 .sub{font-style:italic;font-size:21px}
@@ -24,13 +24,17 @@ h2{font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
 .tag{display:inline-block;font-family:Inter,sans-serif;font-size:11px;font-weight:600;border:1px solid;border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:4px}
 .note{font-style:italic;font-size:20px;margin:0}
 .legend{font-size:12px;margin-top:20px}
-.make{display:inline-block;margin:26px 4px 0;padding:12px 20px;border:1px solid;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none}
-.tv .make{display:none}
 .msg{padding:30vh 0}
 .snow{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
 .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(105vh)}}
 @media (prefers-reduced-motion:reduce){.snow{display:none}}
+#nav{position:sticky;top:0;z-index:3;border-bottom:1px solid;padding:env(safe-area-inset-top) 6px 0}
+#nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;margin:0 auto}
+#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font:600 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;color:inherit}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav a[aria-current]{border-bottom-color:currentColor}
+.tv #nav{display:none}
 /* TV: everything on one screen, sized by script */
 .tv,.tv body{height:100%;overflow:hidden}
 .tv main{max-width:none;height:100%;padding:3.2vh 4vw 2.5vh}
@@ -51,6 +55,7 @@ h2{font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
 .tv .legend{font-size:1.9rem;margin-top:.4rem}
 </style></head><body>
 <div id="snow"></div>
+<nav id="nav" aria-label="Pages"><div><a href="./" data-n="m" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
 <main id="app"><p class="msg">Loading the menu…</p></main>
 <noscript>This menu needs JavaScript turned on.</noscript>
 <script>
@@ -84,6 +89,8 @@ function render(){
   root.className=tv?'tv':'';root.style.fontSize='';
   document.body.style.background=L[0];document.body.style.color=L[1];
   document.title=m.title||'Dinner menu';
+  var nv=document.getElementById('nav');nv.style.background=L[0];nv.style.color=L[2];nv.style.borderColor=L[4];nv.querySelector('[aria-current]').style.color=L[3];
+  if(shared){var mk=nv.querySelector('[data-n=c]');mk.href='make.html#m='+shared;mk.lastChild.textContent='Edit a copy';nv.querySelector('[data-n=m]').href='#m='+shared;}
   app.innerHTML='';
   var head=el('div');head.id='head';
   var d=el('div','date',when(m.date));d.style.color=L[2];head.appendChild(d);
@@ -106,8 +113,6 @@ function render(){
   if(m.note)foot.appendChild(el('p','note',m.note));
   var leg=[];for(k in TAGS)if(used[k])leg.push(k+' = '+TAGS[k]);
   if(leg.length){var lg=el('div','legend',leg.join('   ·   '));lg.style.color=L[2];foot.appendChild(lg);}
-  var mk=el('a','make',shared?'Edit a copy of this menu':'Make your own menu');mk.href='make.html'+(shared?'#m='+shared:'');mk.style.color=L[3];foot.appendChild(mk);
-  if(!shared){foot.appendChild(document.createTextNode(' '));mk=el('a','make','Recipes & meal plans');mk.href='recipes.html';mk.style.color=L[3];foot.appendChild(mk);}
   app.appendChild(foot);
   snow(m.theme==='christmas');
   if(tv)fit();}
