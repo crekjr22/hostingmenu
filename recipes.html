@@ -54,7 +54,7 @@ article.bk{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;bre
 @media print{#ctx,nav,select,label[for=bk],.acts,.tabs,#toast,button{display:none!important}body{background:#fff;color:#000}}
 </style></head><body>
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
-<div id="ctx" hidden><div><div class="t"><small id="ctxk"></small><select id="ctxs" aria-label="Which menu"></select></div><a href="make.html#edit">Open menu</a></div></div>
+<div id="ctx" hidden><div><div class="t"><small id="ctxk"></small><select id="ctxs" aria-label="Which menu"></select></div><a href="make.html#edit" id="ctxa">Open menu</a></div></div>
 <main><div id="app"><p class="meta" style="margin-top:20px">Loading the recipes…</p></div></main>
 <div id="toast" role="status"></div>
 <script src="config.js"></script><script src="looks.js"></script>
@@ -92,14 +92,17 @@ const kind=r=>DRINKS.includes(r.category)?'drink':r.category==='brunch'?'main':C
 const item=r=>({name:r.title,desc:r.blurb||'',pair:'',tags:''});
 /* the bar that says which of your menus you are adding to */
 const nameOf=m=>(m.title||'').trim()||'New menu',real=m=>(m.title||'').trim()||m.courses.some(c=>c.items.some(i=>i.name));
+/* came here from "Choose a dish": everything picked goes in that section */
+let TO=/[?&]to=(\d+)/.exec(location.search);TO=TO?+TO[1]:-1;const spot=m=>TO>=0?m.courses[TO]:null;
+$('ctxa').onclick=()=>{try{if(TO>=0)sessionStorage.setItem('menu-at',TO);}catch(e){}};
 function bar(kind){const d=db(),m=cur(d),x=$('ctx'),c=barColors(m.theme),opts=d.menus.map((m,i)=>[m,i]).filter(o=>real(o[0])||o[1]===d.cur);
-  x.hidden=!d.menus.some(real);x.style.background=c[0];x.style.color=c[1];$('ctxk').style.color=c[2];$('ctxk').textContent=kind==='s'?'Shopping for':'Adding dishes to';
+  x.hidden=!d.menus.some(real);x.style.background=c[0];x.style.color=c[1];$('ctxk').style.color=c[2];const to=spot(m);$('ctxk').textContent=kind==='s'?'Shopping for':to?'Adding to '+(to.name.trim()||'this section')+' in':'Adding dishes to';$('ctxa').textContent=to?'Done':'Open menu';if(to)$('ctxa').style.cssText='background:'+c[1]+';color:'+c[0]+';border-color:'+c[1];else $('ctxa').style.cssText='';
   $('ctxs').replaceChildren(...opts.map(([m,i])=>el('option',{value:i,textContent:nameOf(m)+(m.sid&&m.sid===USE?' (in use)':'')})),el('option',{value:'new',textContent:'+ Start a new menu'}));$('ctxs').value=d.cur;}
-$('ctxs').onchange=()=>{const d=db(),v=$('ctxs').value;if(v==='new'){d.menus.push(blank());d.cur=d.menus.length-1;}else d.cur=+v;put(d);route(true);};
-let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
+$('ctxs').onchange=()=>{const d=db(),v=$('ctxs').value;if(v==='new'){d.menus.push(blank());d.cur=d.menus.length-1;}else d.cur=+v;TO=-1;put(d);route(true);};
+let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:TO>=0?'Done':'Open menu',onclick:()=>$('ctxa').onclick()})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
 function toggle(r){const d=db(),m=cur(d);
   if(onMenu(r)){m.courses.forEach(c=>c.items=c.items.filter(i=>norm(i.name)!==norm(r.title)));put(d);toast('Removed from '+nameOf(m));return;}
-  const [nm,re]=COURSE[kind(r)];const best={wine:/wine/i,beer:/beer/i,na:/non-?alc|soft drink|kids/i}[r.category];let c=best&&m.courses.find(c=>best.test(c.name))||m.courses.find(c=>re.test(c.name)&&!/non-?alc/i.test(c.name));
+  const [nm,re]=COURSE[kind(r)];const best={wine:/wine/i,beer:/beer/i,na:/non-?alc|soft drink|kids/i}[r.category];let c=spot(m)||best&&m.courses.find(c=>best.test(c.name))||m.courses.find(c=>re.test(c.name)&&!/non-?alc/i.test(c.name));
   if(!c){c={name:nm,items:[]};m.courses.push(c);}
   c.items=c.items.filter(i=>i.name||i.desc);c.items.push(item(r));
   toast(put(d)?'Added to '+nameOf(m)+', under '+c.name:'Added, but this browser can’t save it',true);}
@@ -107,7 +110,7 @@ function addBtn(r,big){const b=el('button',{type:'button'});const paint=()=>{con
   b.onclick=()=>{toggle(r);paint();};paint();return b;}
 const checks=lines=>lines.map(t=>t.startsWith('## ')?el('h4',{textContent:t.slice(3)}):el('label',{className:'ck'},el('input',{type:'checkbox'}),el('span',{textContent:t})));
 /* --- pages --- */
-let q='',tab='app';
+let q='',tab='app';{const n=(spot(cur(db()))||{name:''}).name;if(TO>=0)tab=(/non-?alc|soft drink|kids|mocktail/i.test(n)&&'na')||(/wine/i.test(n)&&'wine')||(/beer/i.test(n)&&'beer')||(/drink|cocktail|\bbar\b/i.test(n)&&'drink')||(/dessert|sweet/i.test(n)&&'dessert')||(/side|salad/i.test(n)&&'side')||(/brunch|breakfast/i.test(n)&&'brunch')||(/^(app|start|snack|to start)/i.test(n)&&'app')||'main';}
 function list(){
   const box=el('div'),tabs=el('div',{className:'tabs'}),s=el('input',{type:'search',value:q,placeholder:'Search '+R.length+' recipes'});s.setAttribute('aria-label','Search recipes');
   const fill=()=>{const w=norm(q).split(/\s+/).filter(Boolean);

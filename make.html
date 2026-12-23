@@ -56,6 +56,7 @@ button:disabled{opacity:.5}
 #title{font:600 27px/1.2 'Cormorant Garamond',Georgia,serif}
 .sec{margin:0 0 26px}.sec>.row{border-bottom:2px solid var(--gold)}
 .sec>.row input{background:none;border:0;font-weight:600;font-size:17px;padding:8px 0;color:var(--gold)}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow button{flex:1;color:var(--gold);padding:8px}.sec{scroll-margin-top:135px}
 .dish{border-bottom:1px solid var(--line);padding:4px 0}
 .dish>.row input{background:none;border-color:transparent;padding-left:4px;font-weight:600}
 .dish>.row input:focus{background:var(--card);border-color:var(--line)}
@@ -280,7 +281,7 @@ function draw(tab){const m=M();if(tab===undefined)tab=location.hash.slice(6);if(
       n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};label();
       box.append(el('div',{className:'dish'},el('div',{className:'row'},n,el('button',{type:'button',className:'sq',textContent:'✕',ariaLabel:'Remove '+(it.name||'dish'),onclick(){const was=c.items;c.items=was.filter(z=>z!==it);redo();if(it.name)undo(it.name+' removed.',()=>{c.items=was;});}})),sum,more));});
     const add=()=>{c.items.push(dish());redo();const q=$('courses').children[ci].querySelectorAll('.dish');q[q.length-1].querySelector('input').focus();};
-    box.append(el('button',{type:'button',className:'text',textContent:'+ Add a dish',onclick:add}));return box;}));}
+    box.append(el('div',{className:'addrow'},el('button',{type:'button',textContent:'+ Add a dish',onclick:add}),el('button',{type:'button',textContent:'Choose a dish',ariaLabel:'Choose a dish from the recipes for '+(c.name||'this section'),onclick(){clearTimeout(timer);save();location.href='recipes.html?to='+ci;}})));return box;}));}
 const redo=()=>{draw();changed();};
 const undo=(t,f)=>say(t,el('button',{type:'button',textContent:'Undo',onclick(){f();redo();say();}}));
 for(const b of $('tabs').children)b.onclick=()=>go('edit'+(b.dataset.t?'/'+b.dataset.t:''));
@@ -308,7 +309,9 @@ const h=/^#m=([jz][\w-]+)/.exec(location.hash);let hello='';
 if(h){try{const m=await unpack(h[1]);db.menus.push(m);db.cur=db.menus.length-1;hello='This is your own copy. Changes here don’t affect the original.';}catch(e){hello='That menu link looks incomplete, so it couldn’t be copied.';}
   history.replaceState(null,'',location.pathname+'#edit');}
 if(!db.menus.length)db.menus.push(blank());db.cur=Math.min(Math.max(db.cur,0),db.menus.length-1);
-paint();show();await links();save();if(hello)say(hello);sync(true);
+paint();show();await links();save();if(hello)say(hello);
+try{const at=sessionStorage.getItem('menu-at');sessionStorage.removeItem('menu-at');const x=at!==null&&location.hash==='#edit'&&$('courses').children[+at];if(x)x.scrollIntoView();}catch(e){}
+sync(true);
 })();
 </script>
 </body></html>
