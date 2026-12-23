@@ -6,23 +6,6 @@
  "theme": "xmas-painted",
  "courses": [
   {
-   "name": "Appetizers",
-   "items": [
-    {
-     "name": "Cranberry Brie Bites",
-     "desc": "Warm brie and cranberry in crisp pastry cups, toasted pecans, rosemary and honey",
-     "pair": "",
-     "tags": ""
-    },
-    {
-     "name": "Caprese Wreath",
-     "desc": "Cherry tomatoes, fresh mozzarella and basil with aged balsamic",
-     "pair": "",
-     "tags": ""
-    }
-   ]
-  },
-  {
    "name": "Mains",
    "items": [
     {
