@@ -81,8 +81,9 @@ const adding=()=>location.hash.startsWith('#add');
 /* --- the visitor's own menu, shared with make.html --- */
 const blankItem=()=>({name:'',desc:'',pair:'',tags:''});
 const blank=()=>({title:'',subtitle:'',date:'',note:'',theme:'classic',courses:['Appetizers','Mains','Sides','Dessert','Drinks'].map(name=>({name,items:[blankItem()]}))});
-let mem=null;
+let mem=null,USE='';try{USE=localStorage.getItem('menu-use')||'';}catch(e){}
 function db(){let d=mem;try{d=JSON.parse(localStorage.getItem(KEY)||'null')||mem;}catch(e){}
+  if(d&&Array.isArray(d.menus))d.menus=d.menus.filter(m=>!m.main);
   if(!d||!Array.isArray(d.menus)||!d.menus.length)d={cur:0,menus:[blank()]};d.cur=Math.min(Math.max(d.cur|0,0),d.menus.length-1);return d;}
 function put(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){return false;}}
 const cur=d=>d.menus[d.cur],onMenu=r=>cur(db()).courses.some(c=>c.items.some(i=>norm(i.name)===norm(r.title)));
@@ -93,7 +94,7 @@ const item=r=>({name:r.title,desc:r.blurb||'',pair:'',tags:''});
 const nameOf=m=>(m.title||'').trim()||'New menu',real=m=>(m.title||'').trim()||m.courses.some(c=>c.items.some(i=>i.name));
 function bar(kind){const d=db(),m=cur(d),x=$('ctx'),c=barColors(m.theme),opts=d.menus.map((m,i)=>[m,i]).filter(o=>real(o[0])||o[1]===d.cur);
   x.hidden=!d.menus.some(real);x.style.background=c[0];x.style.color=c[1];$('ctxk').style.color=c[2];$('ctxk').textContent=kind==='s'?'Shopping for':'Adding dishes to';
-  $('ctxs').replaceChildren(...opts.map(([m,i])=>el('option',{value:i,textContent:nameOf(m)+(m.main?' (main page)':'')})),el('option',{value:'new',textContent:'+ Start a new menu'}));$('ctxs').value=d.cur;}
+  $('ctxs').replaceChildren(...opts.map(([m,i])=>el('option',{value:i,textContent:nameOf(m)+(m.sid&&m.sid===USE?' (in use)':'')})),el('option',{value:'new',textContent:'+ Start a new menu'}));$('ctxs').value=d.cur;}
 $('ctxs').onchange=()=>{const d=db(),v=$('ctxs').value;if(v==='new'){d.menus.push(blank());d.cur=d.menus.length-1;}else d.cur=+v;put(d);route(true);};
 let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
 function toggle(r){const d=db(),m=cur(d);
@@ -159,7 +160,7 @@ function addPage(id){const old=id&&MINE.find(r=>r.id===id),head=[el('h1',{textCo
     ...(auth.owner?[el('label',{className:'ck'},all,el('span',{textContent:'Share it in everyone’s recipe book'}))]:[]),err,
     el('div',{className:'acts',style:'margin-top:14px'},...(old?[]:[el('button',{type:'button',className:'main',textContent:'Save and add to '+nm,onclick(){save(this,true);}})]),el('button',{type:'button',className:old?'main':'',textContent:old?'Save changes':'Just save it',onclick(){save(this,false);}}),
       ...(old?[el('button',{type:'button',textContent:'Delete',onclick:async()=>{if(!confirm('Delete “'+old.title+'” from your recipes?'))return;const r=await call('DELETE','/items/'+old.id);if(r.s!==200&&r.s!==404){err.textContent=r.b.error;return;}MINE=MINE.filter(x=>x.id!==old.id);index();location.hash='';toast('Deleted');}})]:[]))];}
-function usePlan(p){const m={title:p.name,subtitle:p.sub,date:'',note:'',theme:p.theme,courses:[]},ks=p.dishes.map(d=>byT.has(norm(d))?kind(byT.get(norm(d))):null);
+function usePlan(p){const m={title:p.name,subtitle:p.sub,date:'',note:'',theme:p.theme,courses:[]},ks=p.dishes.map(d=>byT.has(norm(d))?kind(byT.get(norm(d))):/tuscan$|chianti|champagne|prosecco|cabernet|pinot|merlot|\bwine\b/i.test(d)?'drink':null);
   p.dishes.forEach((d,i)=>{let k=ks[i];for(let j=i-1;!k&&j>=0;j--)k=ks[j];for(let j=i+1;!k&&j<ks.length;j++)k=ks[j];const nm=COURSE[k||'main'][0];
     let c=m.courses.find(c=>c.name===nm);if(!c){c={name:nm,items:[]};m.courses.push(c);}const r=byT.get(norm(d));c.items.push(r?item(r):{...blankItem(),name:d});});
   const d=db();if(d.menus.length===1&&!d.menus[0].title&&!d.menus[0].courses.some(c=>c.items.some(i=>i.name)))d.menus=[];

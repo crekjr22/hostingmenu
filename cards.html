@@ -50,7 +50,7 @@ const BASE=BASELOOKS;
 let m=null,auth=null;try{const d=JSON.parse(localStorage.getItem('menu-maker-v1')||'null');m=d.menus[Math.min(d.cur|0,d.menus.length-1)];auth=JSON.parse(localStorage.getItem('menu-maker-auth')||'null');}catch(e){}
 m=m||{title:'',theme:'classic',guests:[]};
 document.getElementById('bk').textContent=(m.title||'').trim()||'my menu';
-let tent=true,plain=false,goal=auth&&auth.owner&&m.main?'main':'menu';
+let tent=true,plain=false,goal='menu';try{if(auth&&auth.owner&&m.sid&&m.sid===localStorage.getItem('menu-use'))goal='main';}catch(e){};
 const X=Object.hasOwn(XMAS,m.theme)?XMAS[m.theme]:null,C=()=>plain?['#ffffff','#222222','#555555','#222222','#8a6a35']:X?X.c:BASE[m.theme]||BASE.classic;
 const sheets=(cards,cols,per)=>{const out=[];for(let i=0;i<cards.length;i+=per)out.push(el('div',{className:'sheet',style:'grid-template-columns:repeat('+cols+',max-content)'},...cards.slice(i,i+per)));return out;};
 const tick=(t,v,f)=>{const i=el('input',{type:'checkbox',checked:v});i.onchange=()=>{f(i.checked);draw();};return el('label',{},i,t);};
@@ -61,7 +61,7 @@ function places(){const c=C(),g=(m.guests||[]).filter(Boolean);$('h').textConten
   $('o').replaceChildren(...(g.length?[printBtn(),tick('Fold to stand up',tent,v=>tent=v),tick('White background (saves ink)',plain,v=>plain=v)]:[el('a',{className:'btn main',href:'make.html#edit/guests',textContent:'Add guests'})]));
   return sheets(g.map(n=>{const d=el('div',{className:'card '+(tent?'tent':'flat')},...(tent?[face(n,c,'up')]:[]),face(n,c,tent?'dn':''));d.style.background=c[0];return d;}),2,tent?4:8);}
 function qr(){const c=C(),home=new URL('./',location.href).href,saved=auth&&m.rev,url=goal==='main'?home:saved?home+'?m='+m.sid:'';$('h').textContent='QR code cards';
-  const which=el('select',{},el('option',{value:'main',textContent:'Opens the main page'}),el('option',{value:'menu',textContent:'Opens “'+(m.title||'this menu')+'”'}));which.setAttribute('aria-label','What the code opens');which.value=goal;which.onchange=()=>{goal=which.value;draw();};
+  const which=el('select',{},el('option',{value:'main',textContent:'Opens whichever menu is in use'}),el('option',{value:'menu',textContent:'Opens “'+(m.title||'this menu')+'”'}));which.setAttribute('aria-label','What the code opens');which.value=goal;which.onchange=()=>{goal=which.value;draw();};
   $('note').textContent=url?'Four to a page. Guests point their phone camera at the code to open the menu. It works anywhere, on any wifi.':'Sign in and save this menu first, so the code has something to open.';
   $('o').replaceChildren(...(url?[printBtn()]:[el('a',{className:'btn main',href:'make.html',textContent:'Go to sign in'})]),...(auth&&auth.owner?[which]:[]),...(url?[tick('White background (saves ink)',plain,v=>plain=v)]:[]));
   if(!url)return [];const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+='M'+x+' '+y+'h1v1h-1z';

@@ -49,7 +49,7 @@ button:disabled{opacity:.5}
 .mcard{width:100%;justify-content:flex-start;text-align:left;gap:14px;padding:12px;margin:0 0 10px;border-radius:14px}
 .mcard i{flex:none;width:58px;height:58px;border-radius:10px;background-size:cover;background-position:50% 50%;display:grid;place-items:center;font:600 25px 'Cormorant Garamond',Georgia,serif}
 .mcard span{min-width:0;flex:1;overflow-wrap:anywhere}.mcard small{display:block;color:var(--mute);font-weight:400;font-size:14px}
-.mrow{display:flex;gap:4px;align-items:center;margin:0 0 10px}.mrow .mcard{margin:0;flex:1;min-width:0}.mrow .del{flex:none;padding:8px}
+.mrow{display:flex;gap:4px;align-items:center;margin:0 0 10px}.mrow .mcard{margin:0;flex:1;min-width:0}.side{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;width:78px}.side .main{width:100%;padding:8px}.side .del{padding:6px;min-height:40px}.mrow.on .mcard{border:2px solid var(--gold)}.mrow.on small{color:var(--gold);font-weight:600}
 .note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;color:var(--mute);font-size:15px}
 /* editor */
@@ -119,7 +119,7 @@ button:disabled{opacity:.5}
 </div>
 </section>
 </main>
-<div class="bar" id="bar" hidden><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><button type="button" id="share">Share link</button><button type="button" class="main" id="publish" hidden>Publish</button></div></div>
+<div class="bar" id="bar" hidden><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><button type="button" id="share">Share link</button><button type="button" class="main" id="publish" hidden>Use</button></div></div>
 <div id="say" role="status"></div>
 <script src="config.js"></script>
 <script src="looks.js"></script>
@@ -138,10 +138,10 @@ const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,1
 /* what this browser remembers about each saved menu: id, version, and a fingerprint of the last saved copy */
 const guests=g=>(Array.isArray(g)?g:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.replace(/\s+/g,' ').trim().slice(0,60)).slice(0,200);
 /* clean() is what guests may see. full() adds the private guest list, and only goes to your own account. */
-const full=m=>({...clean(m),guests:guests(m.guests),...(m.main?{main:1}:{})});
-const keep=m=>{const o=full(m);if(m.sid){o.sid=S(m.sid,12);o.rev=m.rev|0;o.base=S(m.base,20);}if(m.main)o.pub=S(m.pub,20);return o;};
+const full=m=>({...clean(m),guests:guests(m.guests)});
+const keep=m=>{const o=full(m);if(m.sid){o.sid=S(m.sid,12);o.rev=m.rev|0;o.base=S(m.base,20);}return o;};
 let db={cur:0,menus:[],gone:[]},canSave=true;
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.map(keep),gone:d.gone||[]};}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.filter(m=>!m.main).map(keep),gone:d.gone||[]};}catch(e){}
 /* --- link format: z = compressed, j = plain --- */
 const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
@@ -167,14 +167,15 @@ async function call(method,path,body){const c=new AbortController(),t=setTimeout
   try{const r=await fetch(API+path,{method,signal:c.signal,headers:{...(body?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth.token}:{})},body:body?JSON.stringify(body):undefined});
     return {s:r.status,b:await r.json()};}catch(e){return {s:0,b:{error:'Can’t reach the Pi right now. Your menu is still safe on this device.'}};}finally{clearTimeout(t);}}
 
-function setAuth(a){auth=a;try{if(!a)localStorage.removeItem('menu-items');a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
+function setAuth(a){auth=a;try{if(!a){localStorage.removeItem('menu-items');setUse('');}a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
 const colors=k=>XMAS[k]?XMAS[k].c:BASELOOKS[k]||BASELOOKS.classic;
-/* the owner's main page: published is what was last put up or loaded */
-const pending=m=>!!m.main&&!!m.pub&&print(m)!==m.pub;
-function paint(t){const m=M(),c=barColors(m.theme),x=$('ctx');x.style.background=c[0];x.style.color=c[1];$('ctxk').textContent=m.main?'Main page':'Editing';$('ctxk').parentNode.style.color=c[2];$('ctxn').textContent=m.title.trim()||'New menu';$('publish').hidden=!(auth&&auth.owner&&m.main);$('publish').disabled=!pending(m);
-  $('state').textContent=t||(m.main?(pending(m)?'Not published yet':'Published'):auth?(unsaved(m)?'Saving…':m.rev?'✓ Saved':''):'On this device only');
+/* the menu in use is the one that shows at the regular link and on the TV */
+let use='';try{use=localStorage.getItem('menu-use')||'';}catch(e){}
+const setUse=v=>{use=v||'';try{localStorage.setItem('menu-use',use);}catch(e){}},own=()=>!!(auth&&auth.owner),used=m=>own()&&!!m.sid&&m.sid===use;
+function paint(t){const m=M(),c=barColors(m.theme),x=$('ctx');x.style.background=c[0];x.style.color=c[1];$('ctxk').textContent=used(m)?'In use':'Editing';$('ctxk').parentNode.style.color=c[2];$('ctxn').textContent=m.title.trim()||'New menu';$('publish').hidden=!own()||used(m);$('del').hidden=used(m);
+  $('state').textContent=t||(auth?(unsaved(m)?'Saving…':m.rev?'✓ Saved':''):'On this device only');
   if(auth&&auth.owner)for(const k in XMAS)if(XMAS[k].own)LOOKS[k]=XMAS[k].name;}
-let ft=0;async function favs(){const m=M(),id=m.main?'main':m.rev?m.sid:'',n=++ft;$('favs').hidden=true;if(!auth||!API||!id)return;
+let ft=0;async function favs(){const m=M(),id=m.rev?m.sid:'',n=++ft;$('favs').hidden=true;if(!auth||!API||!id)return;
   const r=await call('GET','/hearts/'+id);if(n!==ft||r.s!==200)return;const e=Object.entries(r.b.hearts).sort((a,b)=>b[1]-a[1]);
   $('favs').hidden=false;$('favlist').textContent=e.length?e.slice(0,8).map(x=>x[0]+' ♥ '+x[1]).join(' · '):'No hearts yet. Guests can tap the heart under any dish.';$('favclear').hidden=!e.length;
   $('favclear').onclick=async()=>{if(!confirm('Clear all the hearts on this menu?'))return;const r=await call('DELETE','/hearts/'+id);say(r.s===200?'Hearts cleared.':r.b.error);favs();};}
@@ -187,7 +188,7 @@ async function sync(pull){
     for(const m of [...db.menus]){if(problem||!unsaved(m))continue;if(!m.sid){m.sid=newId();m.rev=0;save();}
       const fp=print(m),r=await call('PUT','/menus/'+m.sid,{menu:full(m),rev:m.rev|0});
       if(r.s===200){m.rev=r.b.rev;m.base=fp;}
-      else if(r.s===409){const mine={...full(m),title:(m.title||'Menu')+' (my copy)'};delete mine.main;Object.assign(m,full(r.b.menu),{rev:r.b.rev});m.base=print(m);db.menus.push(mine);redraw=true;again=true;say('This menu was also changed on another device, so both versions were kept.');}
+      else if(r.s===409){const mine={...full(m),title:(m.title||'Menu')+' (my copy)'};Object.assign(m,full(r.b.menu),{rev:r.b.rev});m.base=print(m);db.menus.push(mine);redraw=true;again=true;say('This menu was also changed on another device, so both versions were kept.');}
       else if(r.s===404){delete m.sid;delete m.rev;again=true;}
       else problem=r.s===401?401:r.b.error;}
     if(pull&&!problem){const r=await call('GET','/menus');
@@ -198,7 +199,7 @@ async function sync(pull){
         const left=db.menus.filter(m=>!m.rev||ids.has(m.sid)||unsaved(m));if(left.length!==db.menus.length){db.menus=left;redraw=true;}
         if(db.menus.length>1){const some=db.menus.filter(filled);if(some.length&&some.length!==db.menus.length&&!filled(here)){db.menus=some;redraw=true;}}
         if(!db.menus.length)db.menus=[blank()];const i=db.menus.indexOf(here);db.cur=i<0?db.menus.length-1:i;
-        if(auth.owner!==r.b.owner)setAuth({...auth,owner:r.b.owner});}
+        const was=use;setUse(r.b.use);if(was!==use)redraw=true;if(auth.owner!==r.b.owner)setAuth({...auth,owner:r.b.owner});}
       else problem=r.s===401?401:r.b.error;}
   }finally{busy=false;}
   save();if(redraw)show();
@@ -233,17 +234,18 @@ const count=m=>m.courses.reduce((n,c)=>n+c.items.filter(i=>i.name.trim()).length
 function card(m,t,sub,fn){const b=el('button',{type:'button',className:'mcard',onclick:fn},swatch(m?m.theme:'christmas'),el('span',{},t,el('small',{textContent:sub})));return b;}
 function remove(m){if(!confirm('Delete “'+(m.title.trim()||'this menu')+'”?'+(auth?' It will be gone on all your devices, and its link will stop working.':'')))return false;
   const here=M();if(m.rev)db.gone.push(m.sid);db.menus=db.menus.filter(x=>x!==m);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.menus.indexOf(here));save();push();return true;}
-function list(){const mine=db.menus.filter(m=>!m.main&&filled(m)),own=auth&&auth.owner,mm=db.menus.find(m=>m.main);
-  $('hi').textContent=own||mine.length?'Your menus':'Make a menu';$('lead').textContent=own||mine.length?'':'Start fresh, or pick a meal plan and change anything you like.';$('lead').hidden=!!(own||mine.length);
+function list(){const mine=db.menus.filter(filled).sort((a,b)=>used(b)-used(a)),any=mine.length>0;
+  $('hi').textContent=any?'Your menus':'Make a menu';$('lead').textContent=any?'':'Start fresh, or pick a meal plan and change anything you like.';$('lead').hidden=any;
   $('warn').hidden=!API||!!auth;$('foot').hidden=!auth;if(auth)$('as').textContent='Signed in as '+auth.name;
-  $('cards').replaceChildren(...(own?[card(mm,'Main page',(mm&&mm.title?mm.title+' · ':'')+(mm&&pending(mm)?'changes not published yet':'what everyone sees at your link'),openMain)]:[]),
-    ...mine.map(m=>card(m,m.title.trim()||'Untitled menu',count(m)+(count(m)===1?' dish':' dishes'),()=>{db.cur=db.menus.indexOf(m);save();go('edit');})).map((b,i)=>el('div',{className:'mrow'},b,el('button',{type:'button',className:'text del',textContent:'Delete',ariaLabel:'Delete '+(mine[i].title.trim()||'untitled menu'),onclick(){if(remove(mine[i])){list();say('Menu deleted.');}}}))));}
-$('new').onclick=()=>{let i=db.menus.findIndex(m=>!m.main&&!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');say('New menu started. Give it a name.');setTimeout(()=>$('title').focus(),50);};
-async function openMain(){say('Opening…');const r=await call('GET','/main');if(r.s!==200)return say(r.b.error);const m=full({...r.b.menu,main:1});let i=db.menus.findIndex(x=>x.main);
-  if(i<0){db.menus.push({...m});i=db.menus.length-1;db.menus[i].pub=print(m);}
-  else if(print(db.menus[i])===print(m)||db.menus[i].pub===print(db.menus[i])||!confirm('You have changes here that were never published. Keep working on them?')){Object.assign(db.menus[i],m);db.menus[i].pub=print(m);}
-  else db.menus[i].pub=print(m);
-  db.cur=i;say();save();push();go('edit');}
+  $('cards').replaceChildren(...mine.map(m=>{const t=m.title.trim()||'Untitled menu',on=used(m);
+    return el('div',{className:'mrow'+(on?' on':'')},card(m,t,on?'✓ In use. Guests see this one.':count(m)+(count(m)===1?' dish':' dishes'),()=>{db.cur=db.menus.indexOf(m);save();go('edit');}),
+      ...(on?[]:[el('div',{className:'side'},...(own()?[el('button',{type:'button',className:'main',textContent:'Use',ariaLabel:'Use '+t,onclick(){useMenu(m,this);}})]:[]),
+        el('button',{type:'button',className:'text del',textContent:'Delete',ariaLabel:'Delete '+t,onclick(){if(remove(m)){list();say('Menu deleted.');}}}))]));}));}
+async function useMenu(m,b){if(!count(m))return say('Add at least one dish first.');const t=m.title.trim()||'This menu';b.disabled=true;say('Switching…');
+  clearTimeout(pt);for(let i=0;i<60&&(busy||unsaved(m)||!m.rev);i++){if(!busy)await sync(false);if(unsaved(m)||!m.rev||busy)await new Promise(z=>setTimeout(z,250));if(!auth)return;}
+  if(unsaved(m)||!m.rev){b.disabled=false;return say('That menu hasn’t finished saving. Try again in a minute.');}
+  const r=await call('POST','/use',{id:m.sid});b.disabled=false;if(r.s!==200)return say(r.b.error);setUse(r.b.use);show();say('“'+t+'” is in use. Your link and TV will switch in a few minutes.');}
+$('new').onclick=()=>{let i=db.menus.findIndex(m=>!filled(m)&&!m.rev);if(i<0){db.menus.push(blank());i=db.menus.length-1;}else db.menus[i]=blank();db.cur=i;save();go('edit');say('New menu started. Give it a name.');setTimeout(()=>$('title').focus(),50);};
 /* --- editor --- */
 function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props['label']||props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
 let open=null;
@@ -277,18 +279,17 @@ $('guests').oninput=()=>{M().guests=guests($('guests').value.split('\n'));change
 for(const id of ['pc','qc','torec'])$(id).onclick=()=>{clearTimeout(timer);save();};
 $('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();const q=$('courses').lastChild;q.querySelector('input').focus();};
 $('clear').onclick=()=>{const m=M(),was={title:m.title,subtitle:m.subtitle,date:m.date,note:m.note,courses:m.courses},b=blank();if(!count(m)&&!m.title)return say('This menu is already empty.');
-  Object.assign(m,{title:'',subtitle:'',date:'',note:'',courses:b.courses});redo();scrollTo(0,0);undo('Menu cleared. '+(m.main?'Guests still see the old one until you publish.':'Your look and guest list are still here.'),()=>Object.assign(m,was));};
-$('del').onclick=()=>{const m=M();if(m.main)return say('The main page can’t be deleted. Use Clear menu to start over.');if(remove(m)){go('');say('Menu deleted.');}};
+  Object.assign(m,{title:'',subtitle:'',date:'',note:'',courses:b.courses});redo();scrollTo(0,0);undo('Menu cleared. '+(used(m)?'Guests still see the old one until you add a dish.':'Your look and guest list are still here.'),()=>Object.assign(m,was));};
+$('del').onclick=()=>{const m=M();if(used(m))return say('This menu is in use. Use a different one first.');if(remove(m)){go('');say('Menu deleted.');}};
 $('share').onclick=async()=>{const m=M();if(!count(m))return say('Add at least one dish first.');
-  const live=auth&&m.rev,url=m.main?new URL('./',location.href).href:new URL('./'+(live?'?m='+m.sid:'')+'#m='+code,location.href).href,tip=m.main||live?'This link always shows the latest version.':'Sign in to get a link that updates itself.';
+  const live=auth&&m.rev,url=used(m)?new URL('./',location.href).href:new URL('./'+(live?'?m='+m.sid:'')+'#m='+code,location.href).href,tip=used(m)?'This link always shows the menu you’re using.':live?'This link always shows the latest version.':'Sign in to get a link that updates itself.';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:m.title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(url);say('Link copied. '+tip);}
   catch(e){const i=el('input',{value:url,readOnly:true,ariaLabel:'Menu link'});say('Copy this link:',i);i.select();}};
-$('publish').onclick=async()=>{const m=M();if(!count(m))return say('Add at least one dish first.');$('publish').disabled=true;const fp=print(m),r=await call('POST','/main',{menu:full(m)});
-  if(r.s===200){m.pub=fp;save();say('Published. Everyone will see it within a few minutes.');}else say(r.b.error);paint();};
+$('publish').onclick=()=>useMenu(M(),$('publish'));
 window.addEventListener('pagehide',save);
 /* Dishes added from the recipe book: pick up the newer copy instead of overwriting it. */
-const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(keep),gone:d.gone||[]};show();links();push();}}catch(e){}};
+const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.filter(m=>!m.main).map(keep),gone:d.gone||[]};show();links();push();}}catch(e){}};
 window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
 window.addEventListener('focus',()=>{if(!open)sync(true);});window.addEventListener('online',()=>sync(true));
 /* --- start --- */
@@ -296,7 +297,6 @@ const h=/^#m=([jz][\w-]+)/.exec(location.hash);let hello='';
 if(h){try{const m=await unpack(h[1]);db.menus.push(m);db.cur=db.menus.length-1;hello='This is your own copy. Changes here don’t affect the original.';}catch(e){hello='That menu link looks incomplete, so it couldn’t be copied.';}
   history.replaceState(null,'',location.pathname+'#edit');}
 if(!db.menus.length)db.menus.push(blank());db.cur=Math.min(Math.max(db.cur,0),db.menus.length-1);
-for(const m of db.menus)if(m.main&&!m.pub)m.pub='';
 paint();show();await links();save();if(hello)say(hello);sync(true);
 })();
 </script>
