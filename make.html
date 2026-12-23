@@ -167,7 +167,7 @@ async function call(method,path,body){const c=new AbortController(),t=setTimeout
   try{const r=await fetch(API+path,{method,signal:c.signal,headers:{...(body?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth.token}:{})},body:body?JSON.stringify(body):undefined});
     return {s:r.status,b:await r.json()};}catch(e){return {s:0,b:{error:'Can’t reach the Pi right now. Your menu is still safe on this device.'}};}finally{clearTimeout(t);}}
 
-function setAuth(a){auth=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
+function setAuth(a){auth=a;try{if(!a)localStorage.removeItem('menu-items');a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
 const colors=k=>XMAS[k]?XMAS[k].c:BASELOOKS[k]||BASELOOKS.classic;
 /* the owner's main page: published is what was last put up or loaded */
 const pending=m=>!!m.main&&!!m.pub&&print(m)!==m.pub;

@@ -34,6 +34,9 @@ button,.btn{font:inherit;font-weight:600;font-size:15px;color:var(--ink);backgro
 [aria-pressed=true],.main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input[type=search],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px}
+.form{display:grid}.fl{font-size:14px;font-weight:600;margin:16px 0 6px}.fi{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;resize:vertical}[hidden]{display:none!important}
+.snap{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0;text-align:center}.snap .btn{display:block;margin:0 0 10px;font-size:17px;padding:14px}.snap p{margin:6px 0 0}#pick{position:absolute;opacity:0;width:1px;height:1px}#pick:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}.busy .btn{opacity:.5}
+.or{text-align:center;color:var(--mute);margin:16px 0 0}.err{color:#a33327;font-weight:600;margin:12px 0 0}.err:empty{display:none}@media (prefers-color-scheme:dark){.err{color:#ee8a7d}}
 .r{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
 .r a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-weight:600}
 .r small{display:block;color:var(--mute);font-weight:400;font-size:14px}
@@ -53,7 +56,7 @@ article.bk{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;bre
 <div id="ctx" hidden><div><div class="t"><small id="ctxk"></small><select id="ctxs" aria-label="Which menu"></select></div><a href="make.html#edit">Open menu</a></div></div>
 <main><div id="app"><p class="meta" style="margin-top:20px">Loading the recipes…</p></div></main>
 <div id="toast" role="status"></div>
-<script src="looks.js"></script>
+<script src="config.js"></script><script src="looks.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id),app=$('app');
@@ -63,7 +66,17 @@ const DRINKS=['drink','beer','wine','na'],KEY='menu-maker-v1';
 let R,P;
 try{const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json();};[R,P]=await Promise.all([get('recipes.json'),get('plans.json')]);}
 catch(e){app.replaceChildren(el('h1',{textContent:'Recipes'}),el('p',{textContent:'The recipes aren’t available right now. Try again in a few minutes.'}));return;}
-const norm=s=>String(s).trim().toLowerCase(),byT=new Map(R.map(r=>[norm(r.title),r])),byId=new Map(R.map(r=>[r.id,r]));
+const norm=s=>String(s).trim().toLowerCase();
+/* --- your own items, kept in your account --- */
+const API=window.MENU_API,LIB=R;let auth=null,MINE=[],photos=false,byT,byId;
+try{auth=JSON.parse(localStorage.getItem('menu-maker-auth')||'null');if(auth)MINE=JSON.parse(localStorage.getItem('menu-items')||'[]');}catch(e){}
+function index(){const hide=new Set(MINE.map(r=>'u'+r.id));R=[...MINE.map(r=>({...r,mine:true})),...LIB.filter(r=>!hide.has(r.id))];byT=new Map([...R].reverse().map(r=>[norm(r.title),r]));byId=new Map(R.map(r=>[r.id,r]));try{localStorage.setItem('menu-items',JSON.stringify(MINE));}catch(e){}}
+index();
+async function call(method,path,body,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(API+path,{method,signal:c.signal,headers:{...(body?{'Content-Type':'application/json'}:{}),Authorization:'Bearer '+(auth?auth.token:'')},body:body?JSON.stringify(body):undefined});return {s:r.status,b:await r.json()};}
+  catch(e){return {s:0,b:{error:'Can’t reach the menu saver right now. Try again in a few minutes.'}};}finally{clearTimeout(t);}}
+async function mineNow(){if(!API||!auth)return;const r=await call('GET','/items');if(r.s===401){auth=null;MINE=[];}else if(r.s!==200)return;else{MINE=r.b.items;photos=r.b.photos;auth.owner=r.b.owner;}index();if(!adding())route(true);else if(!$('f-title')||!$('f-title').value)route(true);}
+const adding=()=>location.hash.startsWith('#add');
 /* --- the visitor's own menu, shared with make.html --- */
 const blankItem=()=>({name:'',desc:'',pair:'',tags:''});
 const blank=()=>({title:'',subtitle:'',date:'',note:'',theme:'classic',courses:['Appetizers','Mains','Sides','Dessert','Drinks'].map(name=>({name,items:[blankItem()]}))});
@@ -84,7 +97,7 @@ $('ctxs').onchange=()=>{const d=db(),v=$('ctxs').value;if(v==='new'){d.menus.pus
 let tt;function toast(msg,link){clearTimeout(tt);$('toast').replaceChildren(msg,...(link?[el('a',{href:'make.html#edit',textContent:'Open menu'})]:[]));tt=setTimeout(()=>$('toast').replaceChildren(),4500);}
 function toggle(r){const d=db(),m=cur(d);
   if(onMenu(r)){m.courses.forEach(c=>c.items=c.items.filter(i=>norm(i.name)!==norm(r.title)));put(d);toast('Removed from '+nameOf(m));return;}
-  const [nm,re]=COURSE[kind(r)];let c=m.courses.find(c=>re.test(c.name)&&!/non-alc/i.test(c.name));
+  const [nm,re]=COURSE[kind(r)];const best={wine:/wine/i,beer:/beer/i,na:/non-?alc|soft drink|kids/i}[r.category];let c=best&&m.courses.find(c=>best.test(c.name))||m.courses.find(c=>re.test(c.name)&&!/non-?alc/i.test(c.name));
   if(!c){c={name:nm,items:[]};m.courses.push(c);}
   c.items=c.items.filter(i=>i.name||i.desc);c.items.push(item(r));
   toast(put(d)?'Added to '+nameOf(m)+', under '+c.name:'Added, but this browser can’t save it',true);}
@@ -96,25 +109,55 @@ let q='',tab='app';
 function list(){
   const box=el('div'),tabs=el('div',{className:'tabs'}),s=el('input',{type:'search',value:q,placeholder:'Search '+R.length+' recipes'});s.setAttribute('aria-label','Search recipes');
   const fill=()=>{const w=norm(q).split(/\s+/).filter(Boolean);
-    const got=w.length?R.filter(r=>{const h=norm([r.title,r.blurb,...r.ingredients].join(' '));return w.every(x=>h.includes(x));}):R.filter(r=>(r.category||'main')===tab);
+    const got=w.length?R.filter(r=>{const h=norm([r.title,r.blurb,...r.ingredients].join(' '));return w.every(x=>h.includes(x));}):R.filter(r=>tab==='mine'?r.mine:(r.category||'main')===tab);
     tabs.hidden=!!w.length;tabs.style.display=w.length?'none':'';
     box.replaceChildren(...(got.length?got.map(r=>el('div',{className:'r'},el('a',{href:'#r/'+r.id},r.title,el('small',{textContent:[r.time,r.blurb].filter(Boolean).join(' · ')})),...(r.category==='plan'?[]:[addBtn(r)]))):[el('p',{className:'meta',textContent:'Nothing matches that. Try one ingredient, like “chicken”.'})]));};
-  CATS.forEach(([k,l])=>{const n=R.filter(r=>(r.category||'main')===k).length;if(!n)return;const b=el('button',{type:'button',textContent:l+' '+n});b.setAttribute('aria-pressed',k===tab);
+  [...(MINE.length?[['mine','My own']]:[]),...CATS].forEach(([k,l])=>{const n=k==='mine'?MINE.length:R.filter(r=>(r.category||'main')===k).length;if(!n)return;const b=el('button',{type:'button',textContent:l+' '+n});b.setAttribute('aria-pressed',k===tab);
     b.onclick=()=>{tab=k;[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',x===b));fill();};tabs.append(b);});
-  s.oninput=()=>{q=s.value;fill();};fill();return [el('h1',{textContent:'Recipes'}),s,tabs,box,el('p',{style:'margin-top:22px'},el('a',{href:'#book',textContent:'Print a recipe book'}))];}
+  s.oninput=()=>{q=s.value;fill();};fill();return [el('h1',{textContent:'Recipes'}),el('a',{className:'btn main',href:'#add',textContent:'+ Add your own',style:'display:block;text-align:center;margin:10px 0 12px'}),s,tabs,box,el('p',{style:'margin-top:22px'},el('a',{href:'#book',textContent:'Print a recipe book'}))];}
 let lock=null;
 function recipe(r){
   const awake=el('button',{type:'button',textContent:'Keep screen on'});
   awake.onclick=async()=>{try{if(lock){await lock.release();lock=null;}else lock=await navigator.wakeLock.request('screen');awake.textContent=lock?'✓ Screen stays on':'Keep screen on';awake.setAttribute('aria-pressed',!!lock);}catch(e){toast('This browser can’t keep the screen on');}};
   const ol=[];let o=null;r.steps.forEach(t=>{if(t.startsWith('## ')){ol.push(el('h4',{textContent:t.slice(3)}));o=null;return;}if(!o){o=el('ol');ol.push(o);}o.append(el('li',{textContent:t}));});
   const out=[el('h1',{textContent:r.title}),el('p',{className:'meta',textContent:[r.serves,r.time].filter(Boolean).join(' · ')}),
-    el('div',{className:'acts'},...(r.category==='plan'?[]:[addBtn(r,true)]),awake,el('button',{type:'button',textContent:'Print',onclick:()=>print()}))];
+    el('div',{className:'acts'},...(r.category==='plan'?[]:[addBtn(r,true)]),awake,el('button',{type:'button',textContent:'Print',onclick:()=>print()}),...(r.mine?[el('a',{className:'btn',href:'#add/'+r.id,textContent:'Edit'})]:[]))];
   const ab=['wine','beer'].includes(r.category);
   if(r.ingredients.length)out.push(el('h3',{textContent:ab?'About':'Ingredients'}),...(ab?r.ingredients.map(t=>el('p',{textContent:t})):checks(r.ingredients)));
   if(ol.length)out.push(el('h3',{textContent:ab?'Serving':'Steps'}),...ol);
   if(r.notes)out.push(el('h3',{textContent:'Notes'}),el('p',{textContent:r.notes}));
   if(r.pairs.length)out.push(el('h3',{textContent:'Pairs well with'}),el('p',{},...r.pairs.flatMap((t,i)=>{const m=byT.get(norm(t));return [i?' · ':'',m?el('a',{href:'#r/'+m.id,textContent:m.title}):t];})));
   return out;}
+/* --- add your own: from a photo, or typed in --- */
+const shrink=async f=>{if(f.type==='application/pdf'){if(f.size>6e6)throw Error('That PDF is too big. Try a photo of the page.');return {type:f.type,data:await b64(f)};}
+  const u=URL.createObjectURL(f),i=new Image();try{await new Promise((ok,no)=>{i.onload=ok;i.onerror=()=>no(Error('That picture couldn’t be opened. Try a screenshot of it.'));i.src=u;});}finally{URL.revokeObjectURL(u);}
+  const k=Math.min(1,1568/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas',{width:Math.round(i.naturalWidth*k),height:Math.round(i.naturalHeight*k)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return {type:'image/jpeg',data:c.toDataURL('image/jpeg',.85).split(',')[1]};};
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
+const newId=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789';return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>a[x%32]).join('');};
+function addPage(id){const old=id&&MINE.find(r=>r.id===id),head=[el('h1',{textContent:old?'Edit '+old.title:'Add your own'})];
+  if(!API||!auth)return [...head,el('p',{textContent:'Sign in first, so it’s saved to your account and there on every device.'}),el('a',{className:'btn main',href:'make.html',textContent:'Sign in or make an account'})];
+  const it=old||{title:'',category:DRINKS.includes(tab)||CATS.some(c=>c[0]===tab&&tab!=='plan')?tab:'main',blurb:'',serves:'',time:'',ingredients:[],steps:[],notes:'',pairs:[]};
+  const box=(k,lab,node)=>{node.id='f-'+k;const l=el('label',{htmlFor:'f-'+k,textContent:lab,className:'fl'});l.dataset.k=k;return [l,node];},
+    inp=v=>el('input',{className:'fi',value:v||'',maxLength:300}),ta=(v,rows)=>{const t=el('textarea',{className:'fi',rows});t.value=v||'';return t;};
+  const kind=el('select',{},...CATS.filter(c=>c[0]!=='plan').map(([k,l])=>el('option',{value:k,textContent:{app:'Appetizer',main:'Main',side:'Side',dessert:'Dessert',drink:'Cocktail or liquor'}[k]||l})));kind.value=it.category;
+  const F={title:inp(it.title),category:kind,blurb:inp(it.blurb),serves:inp(it.serves),time:inp(it.time),ingredients:ta(it.ingredients.join('\n'),7),steps:ta(it.steps.join('\n'),7),notes:ta(it.notes,3),pairs:ta((it.pairs||[]).join('\n'),3)};
+  const form=el('div',{className:'form'},...box('title','Name',F.title),...box('category','Type',F.category),...box('blurb','Menu description',F.blurb),...box('serves','Serves',F.serves),...box('time','Time',F.time),...box('ingredients','Ingredients, one per line',F.ingredients),...box('steps','Steps, one per line',F.steps),...box('notes','Notes',F.notes),...box('pairs','Pairs well with, one per line',F.pairs));
+  const fit=()=>{const w=['wine','beer'].includes(kind.value);form.querySelector('[data-k=ingredients]').textContent=w?'About it':'Ingredients, one per line';form.querySelector('[data-k=steps]').textContent=w?'Serving tips':'Steps, one per line';for(const k of ['serves','time']){F[k].hidden=w;form.querySelector('[data-k='+k+']').hidden=w;}};kind.onchange=fit;fit();
+  const msg=el('p',{className:'meta'});msg.setAttribute('role','status');const pick=el('input',{type:'file',accept:'image/*,application/pdf',multiple:true,id:'pick'});
+  const snap=el('div',{className:'snap'},pick,el('label',{htmlFor:'pick',className:'btn main',textContent:'📷 Take or choose a photo'}),el('p',{className:'meta',textContent:'A wine or beer label, a recipe card, or a cookbook page. Up to 4 photos or a PDF.'}),msg);
+  pick.onchange=async()=>{const fs=[...pick.files].slice(0,4);pick.value='';if(!fs.length)return;snap.classList.add('busy');pick.disabled=true;msg.textContent='Reading it… this takes a few seconds.';let r;
+    try{r=await call('POST','/read',{files:await Promise.all(fs.map(shrink))},95000);}catch(e){r={s:1,b:{error:e.message}};}
+    snap.classList.remove('busy');pick.disabled=false;if(r.s!==200){msg.textContent=r.b.error;return;}const v=r.b.item;for(const k in F)F[k].value=Array.isArray(v[k])?v[k].join('\n'):v[k]||'';fit();msg.textContent='Here’s what I read. Check it over, since photos can be misread, then save.';F.title.scrollIntoView({block:'center'});};
+  const all=el('input',{type:'checkbox',checked:!!it.everyone}),err=el('p',{className:'err'});err.setAttribute('role','alert');
+  const save=async(b,toMenu)=>{const lines=k=>F[k].value.split('\n').map(x=>x.trim()).filter(Boolean),w=['wine','beer'].includes(kind.value),v={title:F.title.value.trim(),category:kind.value,blurb:F.blurb.value.trim(),serves:w?'':F.serves.value.trim(),time:w?'':F.time.value.trim(),ingredients:lines('ingredients'),steps:lines('steps'),notes:F.notes.value.trim(),pairs:lines('pairs'),everyone:all.checked?1:0};
+    err.textContent='';if(!v.title){err.textContent='Give it a name first.';F.title.focus();return;}b.disabled=true;const nid=old?old.id:newId(),r=await call('PUT','/items/'+nid,{item:v});b.disabled=false;if(r.s!==200){err.textContent=r.b.error;return;}
+    MINE=[r.b.item,...MINE.filter(x=>x.id!==nid)];index();tab='mine';if(toMenu&&!onMenu(byId.get(nid)))toggle(byId.get(nid));else toast('Saved to your recipes');location.hash='r/'+nid;};
+  const d=db(),nm=nameOf(cur(d));
+  return [...head,...(photos?[snap,el('p',{className:'or',textContent:'or type it in'})]:auth.owner?[el('p',{className:'meta',textContent:'Photo reading isn’t turned on yet. You can still type things in.'})]:[]),form,
+    ...(auth.owner?[el('label',{className:'ck'},all,el('span',{textContent:'Share it in everyone’s recipe book'}))]:[]),err,
+    el('div',{className:'acts',style:'margin-top:14px'},...(old?[]:[el('button',{type:'button',className:'main',textContent:'Save and add to '+nm,onclick(){save(this,true);}})]),el('button',{type:'button',className:old?'main':'',textContent:old?'Save changes':'Just save it',onclick(){save(this,false);}}),
+      ...(old?[el('button',{type:'button',textContent:'Delete',onclick:async()=>{if(!confirm('Delete “'+old.title+'” from your recipes?'))return;const r=await call('DELETE','/items/'+old.id);if(r.s!==200&&r.s!==404){err.textContent=r.b.error;return;}MINE=MINE.filter(x=>x.id!==old.id);index();location.hash='';toast('Deleted');}})]:[]))];}
 function usePlan(p){const m={title:p.name,subtitle:p.sub,date:'',note:'',theme:p.theme,courses:[]},ks=p.dishes.map(d=>byT.has(norm(d))?kind(byT.get(norm(d))):null);
   p.dishes.forEach((d,i)=>{let k=ks[i];for(let j=i-1;!k&&j>=0;j--)k=ks[j];for(let j=i+1;!k&&j<ks.length;j++)k=ks[j];const nm=COURSE[k||'main'][0];
     let c=m.courses.find(c=>c.name===nm);if(!c){c={name:nm,items:[]};m.courses.push(c);}const r=byT.get(norm(d));c.items.push(r?item(r):{...blankItem(),name:d});});
@@ -145,13 +188,13 @@ function book(which){const m=cur(db()),mineR=[...new Set(m.courses.flatMap(c=>c.
   const now=opts.find(o=>o[0]===which)||opts[0],s=el('select',{id:'bk'},...opts.map(o=>el('option',{value:o[0],textContent:o[1]+' ('+o[2].length+')'})));s.value=now[0];s.onchange=()=>{location.hash='book/'+s.value;};
   return [el('h1',{textContent:'Recipe book'}),el('div',{className:'acts',style:'margin:10px 0 4px'},el('label',{htmlFor:'bk',textContent:'Recipes to print',style:'width:100%;font-weight:600;font-size:14px'}),s,el('button',{type:'button',className:'main',textContent:'Print',onclick:()=>print()})),...now[2].map(bookPart)];}
 function route(keep){const h=decodeURIComponent(location.hash.slice(1));let v,n='r',t='Recipes';
-  if(h==='book'||h.startsWith('book/')){v=book(h.slice(5));t='Recipe book';}else if(h==='plans'){v=plans();n='p';t='Meal plans';}else if(h==='shop'){v=shop();n='s';t='Shopping list';}
+  if(h==='add'||h.startsWith('add/')){v=addPage(h.slice(4));t='Add your own';}else if(h==='book'||h.startsWith('book/')){v=book(h.slice(5));t='Recipe book';}else if(h==='plans'){v=plans();n='p';t='Meal plans';}else if(h==='shop'){v=shop();n='s';t='Shopping list';}
   else if(h.startsWith('plan/')&&P.plans[+h.slice(5)]){const p=P.plans[+h.slice(5)];v=plan(p);n='p';t=p.name;}
   else if(h.startsWith('r/')&&byId.has(h.slice(2))){const r=byId.get(h.slice(2));v=recipe(r);t=r.title;}else v=list();
   bar(n);document.title=t;document.querySelectorAll('#nav [data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   app.replaceChildren(...v);const on=app.querySelector('.tabs [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;if(!keep)scrollTo(0,0);}
 window.addEventListener('hashchange',()=>route());window.addEventListener('pageshow',e=>{if(e.persisted)route(true);});
-route();
+route();mineNow();
 })();
 </script>
 </body></html>
