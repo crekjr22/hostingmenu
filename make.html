@@ -40,6 +40,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-w
 .del{color:var(--red)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
 .bar .row{max-width:604px;margin:0 auto}.bar .row>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
+#acct{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;margin:16px 0}#acct p{margin:4px 0 0}#acct .two{margin-top:12px}#err:empty{display:none}#err{color:var(--red)}[hidden]{display:none!important}
 .main{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 #say{max-width:604px;margin:0 auto;font-size:14px;color:var(--ink)}#say:not(:empty){padding-bottom:8px}
 #say input{margin-top:6px}
@@ -47,7 +48,15 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-w
 <nav id="nav" aria-label="Pages"><div><a href="./" data-n="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-3 1.500-3.500 5-3.500 9H17"/></svg><span>Menu</span></a><a href="recipes.html#" data-n="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zV20"/></svg><span>Recipes</span></a><a href="recipes.html#plans" data-n="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v15h-15zM4.500 10h15M8.500 3v4M15.500 3v4"/></svg><span>Plans</span></a><a href="recipes.html#shop" data-n="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10l2-8H6.200M9 19.500h.01M16.500 19.500h.01"/></svg><span>Shopping</span></a><a href="make.html" data-n="c" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg><span>Create</span></a></div></nav>
 <main>
 <h1>Make a menu</h1>
-<p>Fill it in, then share the link. It opens on phones and fills the screen on a TV. Your menus are kept in this browser.</p>
+<p>Fill it in, then share the link. It opens on phones and fills the screen on a TV.</p>
+<section id="acct" hidden>
+<div id="out"><b>Save your menus</b><p>Pick a name and PIN so your menus are never lost. Sign in on any phone or computer to get them back.</p>
+<form id="form"><label for="who">Name</label><input id="who" autocomplete="username" maxlength="30" autocapitalize="words">
+<label for="pin">PIN (6 or more numbers or letters)</label><input id="pin" type="password" autocomplete="current-password" maxlength="64">
+<p id="err" role="alert"></p><div class="two"><button type="submit" class="main" id="join">Create my account</button><button type="button" id="login">Sign in</button></div></form></div>
+<div id="in"><div class="row"><span id="state" role="status" style="flex:1"></span><button type="button" id="bye">Sign out</button></div>
+<div class="two" id="own" hidden style="margin-top:10px"><button type="button" id="getmain">Edit the main page</button><button type="button" class="main" id="setmain">Put this on the main page</button></div></div>
+</section>
 <label for="pick">My menus</label>
 <div class="row"><select id="pick"></select><button id="new" type="button">New</button></div>
 <label for="title">Title</label><input id="title" maxlength="120" placeholder="Taco night">
@@ -60,6 +69,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block}input::-w
 <p style="margin-top:26px"><button class="del" id="del" type="button">Delete this menu</button></p>
 </main>
 <div class="bar"><div id="say" role="status"></div><div class="row"><a class="btn" id="view" target="_blank" rel="noopener" href="./">Preview</a><a class="btn" id="tv" target="_blank" rel="noopener" href="./?tv">TV view</a><button class="main" id="share" type="button">Share link</button></div></div>
+<script src="config.js"></script>
 <script src="looks.js"></script>
 <script>
 (async()=>{
@@ -71,10 +81,12 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const dish=()=>({name:'',desc:'',pair:'',tags:''});
 const blank=()=>({title:'',subtitle:'',date:'',note:'',theme:'classic',courses:['Appetizers','Mains','Sides','Dessert','Drinks'].map(name=>({name,items:[dish()]}))});
 const S=(v,n)=>typeof v==='string'?v.slice(0,n):'';
-const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,10),note:S(m.note,400),theme:Object.hasOwn(LOOKS,m.theme)?m.theme:'classic',
+const clean=m=>({title:S(m.title,120),subtitle:S(m.subtitle,200),date:S(m.date,10),note:S(m.note,400),theme:Object.hasOwn(LOOKS,m.theme)||m.theme==='xmas-family'?m.theme:'classic',
   courses:(Array.isArray(m.courses)?m.courses:[]).slice(0,20).map(c=>({name:S(c&&c.name,80),items:(c&&Array.isArray(c.items)?c.items:[]).slice(0,60).map(i=>({name:S(i&&i.name,120),desc:S(i&&i.desc,500),pair:S(i&&i.pair,120),tags:S(i&&i.tags,30)}))}))});
-let db={cur:0,menus:[]},canSave=true;
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.map(clean)};}catch(e){}
+/* what this browser remembers about each saved menu: id, version, and a fingerprint of the last saved copy */
+const keep=m=>{const o=clean(m);if(m.sid){o.sid=S(m.sid,12);o.rev=m.rev|0;o.base=S(m.base,20);}if(m.main)o.main=1;return o;};
+let db={cur:0,menus:[],gone:[]},canSave=true;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus))db={cur:d.cur|0,menus:d.menus.map(keep),gone:d.gone||[]};}catch(e){}
 /* --- link format: z = compressed, j = plain --- */
 const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
@@ -93,7 +105,7 @@ const say=(...x)=>{$('say').replaceChildren(...x);};
 let timer,code='',job=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){if(canSave){canSave=false;say('This browser isn’t keeping saved menus. Share the link to yourself so you don’t lose it.');}}}
 async function links(){const n=++job,c=await pack(M());if(n!==job)return;code=c;$('view').href='./#m='+c;$('tv').href='./?tv#m='+c;}
-function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();names();}
+function changed(){clearTimeout(timer);timer=setTimeout(save,250);links();names();push();}
 function names(){const p=$('pick');p.replaceChildren(...db.menus.map((m,i)=>el('option',{value:i,textContent:m.title.trim()||'Untitled menu'})));p.value=db.cur;}
 function field(o,k,props,tag='input'){const e=el(tag,{value:o[k],...props});e.setAttribute('aria-label',props.placeholder);e.oninput=()=>{o[k]=e.value;changed();};return e;}
 function draw(){
@@ -117,20 +129,79 @@ for(const k of ['title','subtitle','date','note','theme'])$(k).oninput=()=>{M()[
 $('pick').onchange=()=>{db.cur=+$('pick').value;say();redo();};
 $('new').onclick=()=>{db.menus.push(blank());db.cur=db.menus.length-1;say('New menu started.');redo();$('title').focus();};
 $('addc').onclick=()=>{M().courses.push({name:'',items:[dish()]});redo();};
-$('del').onclick=()=>{if(!confirm('Delete “'+(M().title||'this menu')+'” from this browser?'))return;db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.cur-1);say('Menu deleted.');redo();};
+$('del').onclick=()=>{if(!confirm('Delete “'+(M().title||'this menu')+'”?'+(auth?' It will be gone on all your devices.':'')))return;if(M().rev)db.gone.push(M().sid);db.menus.splice(db.cur,1);if(!db.menus.length)db.menus.push(blank());db.cur=Math.max(0,db.cur-1);say('Menu deleted.');redo();};
 $('share').onclick=async()=>{
   if(!M().courses.some(c=>c.items.some(i=>i.name.trim())))return say('Add at least one dish first.');
-  const url=new URL('./#m='+code,location.href).href,tip='If you change the menu later, share it again. The old link keeps the old version.';
+  const live=auth&&M().rev,url=new URL('./'+(live?'?m='+M().sid:'')+'#m='+code,location.href).href,tip=live?'This link updates itself when you change the menu.':'If you change the menu later, share it again. The old link keeps the old version.';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:M().title||'Menu',url});return say(tip);}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(url);say('Link copied. '+tip);}
   catch(e){const i=el('input',{value:url,readOnly:true,ariaLabel:'Menu link'});say('Copy this link:',i);i.select();}};
 document.querySelector('main').addEventListener('input',()=>say());
 window.addEventListener('pagehide',save);
 /* Recipes added from the recipe book: pick up the newer copy instead of overwriting it. */
-const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(clean)};draw();names();links();}}catch(e){}};
+var auth;
+const refresh=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.menus)&&d.menus.length){clearTimeout(timer);db={cur:Math.min(d.cur|0,d.menus.length-1),menus:d.menus.map(keep),gone:d.gone||[]};draw();names();links();push();}}catch(e){}};
 window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
-draw();names();await links();save();if(hello)say(hello);
+/* --- saving to the Pi --- */
+const API=window.MENU_API,AKEY='menu-maker-auth';
+var auth=null;try{auth=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+const print=m=>{let h=5381,t=JSON.stringify(clean(m));for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length;};
+const filled=m=>!!m.title.trim()||m.courses.some(c=>c.items.some(i=>i.name.trim()));
+const unsaved=m=>filled(m)&&print(m)!==m.base;
+const newId=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789';return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>a[x%32]).join('');};
+async function call(method,path,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(API+path,{method,signal:c.signal,headers:{...(body?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth.token}:{})},body:body?JSON.stringify(body):undefined});
+    return {s:r.status,b:await r.json()};}catch(e){return {s:0,b:{error:'Can’t reach the Pi right now. Your menu is still safe on this device.'}};}finally{clearTimeout(t);}}
+function setAuth(a){auth=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY);}catch(e){}paint();}
+function paint(t){if(!API)return;$('acct').hidden=false;$('out').hidden=!!auth;$('in').hidden=!auth;if(!auth)return;
+  $('own').hidden=!auth.owner;$('state').textContent=t||(db.menus.some(unsaved)?'Saving…':'✓ Saved to your account, '+auth.name);
+  if(auth.owner&&!LOOKS['xmas-family']){LOOKS['xmas-family']=XMAS['xmas-family'].name;$('theme').append(el('option',{value:'xmas-family',textContent:LOOKS['xmas-family']}));}}
+let busy=false,again=false,pt;
+function push(){if(!auth||!API)return;paint();clearTimeout(pt);pt=setTimeout(()=>sync(false),1200);}
+async function sync(pull){
+  if(!auth||!API)return;if(busy){again=again||pull||'push';return;}busy=true;let problem='',redraw=false;
+  try{
+    for(const id of [...db.gone]){const r=await call('DELETE','/menus/'+id);if(r.s===200)db.gone=db.gone.filter(x=>x!==id);else problem=r.s===401?401:r.b.error;}
+    for(const m of [...db.menus]){if(problem||!unsaved(m))continue;if(!m.sid){m.sid=newId();m.rev=0;save();}
+      const fp=print(m),r=await call('PUT','/menus/'+m.sid,{menu:clean(m),rev:m.rev|0});
+      if(r.s===200){m.rev=r.b.rev;m.base=fp;}
+      else if(r.s===409){const mine={...clean(m),title:(m.title||'Menu')+' (my copy)'};Object.assign(m,clean(r.b.menu),{rev:r.b.rev});m.base=print(m);db.menus.push(mine);redraw=true;again=true;say('This menu was also changed on another device, so both versions were kept.');}
+      else if(r.s===404){delete m.sid;delete m.rev;again=true;}
+      else problem=r.s===401?401:r.b.error;}
+    if(pull&&!problem){const r=await call('GET','/menus');
+      if(r.s===200){const here=M(),ids=new Set(r.b.menus.map(x=>x.id));
+        for(const x of r.b.menus){if(db.gone.includes(x.id))continue;const m=db.menus.find(m=>m.sid===x.id);
+          if(!m){const n={...clean(x.menu),sid:x.id,rev:x.rev};n.base=print(n);db.menus.push(n);redraw=true;}
+          else if(m.rev<x.rev&&!unsaved(m)){Object.assign(m,clean(x.menu),{rev:x.rev});m.base=print(m);redraw=true;}}
+        const left=db.menus.filter(m=>!m.rev||ids.has(m.sid)||unsaved(m));if(left.length!==db.menus.length){db.menus=left;redraw=true;}
+        if(db.menus.length>1){const some=db.menus.filter(filled);if(some.length&&some.length!==db.menus.length&&!filled(here)){db.menus=some;redraw=true;}}
+        if(!db.menus.length)db.menus=[blank()];const i=db.menus.indexOf(here);db.cur=i<0?db.menus.length-1:i;
+        if(auth.owner!==r.b.owner)setAuth({...auth,owner:r.b.owner});}
+      else problem=r.s===401?401:r.b.error;}
+  }finally{busy=false;}
+  save();if(redraw){draw();names();links();}
+  if(problem===401){setAuth(null);$('err').textContent='Please sign in again. Nothing on this device was lost.';return;}
+  paint(problem);if(problem)setTimeout(()=>sync(false),30000);
+  else if(again){const p=again===true||again==='push'?false:again;again=false;sync(p);}}
+async function enter(path){const name=$('who').value.trim(),pin=$('pin').value.trim();$('err').textContent='';
+  if(!name||!pin){$('err').textContent='Fill in both your name and a PIN.';return;}
+  $('join').disabled=$('login').disabled=true;const r=await call('POST',path,{name,pin});$('join').disabled=$('login').disabled=false;
+  if(r.s!==200){$('err').textContent=r.s===0?'Can’t reach the Pi right now. Try again in a few minutes.':r.b.error;return;}
+  $('pin').value='';setAuth(r.b);say(path==='/join'?'You’re all set. Remember your name and PIN.':'Welcome back, '+r.b.name+'.');sync(true);}
+$('form').onsubmit=e=>e.preventDefault();
+$('who').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pin').focus();}};
+$('join').onclick=e=>{e.preventDefault();enter('/join');};$('login').onclick=()=>enter('/login');
+$('pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('err').textContent='Tap Create my account if you’re new, or Sign in if you’ve been here before.';}};
+$('bye').onclick=async()=>{await sync(false);if(db.menus.some(unsaved)&&!confirm('Some changes haven’t been saved to the Pi yet. Sign out anyway and lose them?'))return;
+  await call('POST','/logout',{});db={cur:0,menus:[blank()],gone:[]};save();setAuth(null);draw();names();links();say('Signed out. Your menus are safe in your account.');};
+$('getmain').onclick=async()=>{let m;try{m=clean(await(await fetch('menu.json?t='+Date.now())).json());}catch(e){return say('Couldn’t load the main page menu. Try again.');}
+  let i=db.menus.findIndex(x=>x.main);if(i>=0){if(filled(db.menus[i])&&print(db.menus[i])!==print(m)&&!confirm('Replace your working copy with what’s on the main page now?')){db.cur=i;return redo();}Object.assign(db.menus[i],m);}
+  else{db.menus.push({...m,main:1});i=db.menus.length-1;}db.cur=i;redo();say('This is what’s on the main page. Make your changes, then tap Put this on the main page.');};
+$('setmain').onclick=async()=>{if(!confirm('Put “'+(M().title||'this menu')+'” on the main page for everyone?'))return;say('Updating the main page…');
+  const r=await call('POST','/main',{menu:clean(M())});say(r.s===200?'Done. Everyone will see it within a few minutes.':r.b.error);};
+window.addEventListener('focus',()=>sync(true));window.addEventListener('online',()=>sync(true));
+paint();draw();names();await links();save();if(hello)say(hello);sync(true);
 })();
 </script>
 </body></html>

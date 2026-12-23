@@ -82,6 +82,7 @@ h2{font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
 <div id="band"></div><div id="photo"></div>
 <main id="app"><p class="msg">Loading the menu…</p></main>
 <noscript>This menu needs JavaScript turned on.</noscript>
+<script src="config.js"></script>
 <script src="looks.js"></script>
 <script>
 /* Plain old JavaScript on purpose, so older TV browsers can run it. */
@@ -199,6 +200,16 @@ function openShared(code){
     if(!window.DecompressionStream){app.innerHTML='<p class="msg">This browser is too old to open a shared menu. Open it on a phone and mirror the screen.</p>';return;}
     new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(show,bad);
   }catch(e){bad();}}
+/* A saved menu (?m=...) comes from the Pi and keeps itself current. */
+var saved=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search);
+function openSaved(){
+  var x=new XMLHttpRequest();x.open('GET',window.MENU_API+'/m/'+saved[1]);x.timeout=15000;
+  x.onload=function(){if(x.status===404&&!menu){app.innerHTML='<p class="msg">This menu isn\u2019t here anymore.</p>';return;}
+    if(x.status!==200||x.responseText===last)return x.status!==200&&nope();
+    try{var m=clean(JSON.parse(x.responseText).menu);}catch(e){return nope();}
+    last=x.responseText;menu=m;shared='j'+btoa(unescape(encodeURIComponent(JSON.stringify(m)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');render();};
+  x.onerror=x.ontimeout=nope;x.send();
+  function nope(){if(!menu)app.innerHTML='<p class="msg">Couldn\u2019t load this menu. Trying again shortly.</p>';}}
 function load(){
   if(shared)return;
   var x=new XMLHttpRequest();x.open('GET','menu.json?t='+new Date().getTime());
@@ -211,7 +222,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){if(menu&&isTv())render();});
 window.addEventListener('hashchange',function(){location.reload();});
 var hm=/^#m=([jz][\w-]+)/.exec(location.hash);
-if(hm)openShared(hm[1]);else if(/^#m=/.test(location.hash))openShared('j');else{load();setInterval(load,60000);}
+if(hm)openShared(hm[1]);if(saved&&window.MENU_API){openSaved();setInterval(openSaved,60000);}else if(hm){}else if(/^#m=/.test(location.hash))openShared('j');else{load();setInterval(load,60000);}
 })();
 </script>
 </body></html>
